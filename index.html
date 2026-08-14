@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hostel Operations Control Room</title>
+<style>
+:root{
+  --bg:#f1f5f9; --surface:#ffffff; --surface-alt:#f8fafc; --surface-hover:#eef2f7;
+  --border:#e2e8f0; --text:#0f172a; --text-muted:#64748b; --text-faint:#94a3b8;
+  --green:#16a34a; --green-bg:#dcfce7; --green-text:#15803d;
+  --yellow:#d97706; --yellow-bg:#fef3c7; --yellow-text:#b45309;
+  --red:#dc2626; --red-bg:#fee2e2; --red-text:#b91c1c;
+  --blue:#2563eb; --blue-bg:#dbeafe; --blue-text:#1d4ed8;
+  --purple:#7c3aed; --purple-bg:#ede9fe;
+  --teal:#0d9488; --teal-bg:#ccfbf1;
+  --shadow:0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.08);
+  --shadow-lg:0 10px 25px rgba(15,23,42,.12);
+  --radius:16px; --radius-sm:10px;
+  --chart-grid:#e2e8f0;
+  --c1:#2563eb;--c2:#16a34a;--c3:#d97706;--c4:#dc2626;--c5:#7c3aed;--c6:#0d9488;--c7:#db2777;--c8:#65a30d;--c9:#0891b2;--c10:#9333ea;
+}
+html[data-theme="dark"]{
+  --bg:#0a0f1c; --surface:#131c2e; --surface-alt:#0f1729; --surface-hover:#1a2540;
+  --border:#243049; --text:#e5e9f0; --text-muted:#94a3b8; --text-faint:#5b6a85;
+  --green:#22c55e; --green-bg:#0f2e1c; --green-text:#4ade80;
+  --yellow:#f59e0b; --yellow-bg:#3a2a0a; --yellow-text:#fbbf24;
+  --red:#ef4444; --red-bg:#3a1212; --red-text:#f87171;
+  --blue:#3b82f6; --blue-bg:#0f2444; --blue-text:#60a5fa;
+  --purple:#a78bfa; --purple-bg:#241a42;
+  --teal:#2dd4bf; --teal-bg:#0d2e2a;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 4px 10px rgba(0,0,0,.35);
+  --shadow-lg:0 10px 30px rgba(0,0,0,.55);
+  --chart-grid:#243049;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; transition:background .25s ease,color .25s ease;
+}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+a{color:inherit;}
+button{font-family:inherit;cursor:pointer;}
+input,select{font-family:inherit;}
+
+.app-header{
+  position:sticky; top:0; z-index:60; background:var(--surface); border-bottom:1px solid var(--border);
+  padding:12px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; box-shadow:var(--shadow);
+}
+.brand{display:flex; align-items:center; gap:10px; margin-right:auto;}
+.brand-badge{
+  width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;
+}
+.brand-title{font-size:16px;font-weight:700;letter-spacing:-.2px;}
+.brand-sub{font-size:11.5px;color:var(--text-muted);margin-top:1px;}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface-alt); color:var(--text); font-size:13px; font-weight:600; transition:.15s ease; white-space:nowrap;
+}
+.btn:hover{background:var(--surface-hover); transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+.btn-primary{background:var(--blue); border-color:var(--blue); color:#fff;}
+.btn-primary:hover{background:#1d4ed8;}
+.btn-icon{padding:8px;width:36px;height:36px;justify-content:center;}
+.btn-sm{padding:5px 10px;font-size:11.5px;border-radius:8px;}
+.file-input-wrap{position:relative;overflow:hidden;}
+#fileInput{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;}
+.status-pill{font-size:11px;color:var(--text-muted);padding:6px 10px;background:var(--surface-alt);border-radius:20px;border:1px solid var(--border);}
+.status-pill.ok{color:var(--green-text);background:var(--green-bg);border-color:transparent;}
+
+/* Filters */
+.filter-bar{
+  position:sticky; top:60px; z-index:50; background:var(--surface); border-bottom:1px solid var(--border);
+  padding:10px 20px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; box-shadow:var(--shadow);
+}
+.filter-bar.hidden, .app-section.hidden{display:none !important;}
+#filterSlots{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.ms-filter{position:relative;}
+.ms-btn{
+  display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;border:1px solid var(--border);
+  background:var(--surface-alt);font-size:12.5px;font-weight:600;color:var(--text);min-width:96px;justify-content:space-between;
+}
+.ms-btn .count{background:var(--blue);color:#fff;border-radius:20px;padding:1px 7px;font-size:10.5px;font-weight:700;}
+.ms-panel{
+  position:absolute;top:calc(100% + 6px);left:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  box-shadow:var(--shadow-lg); width:240px; max-height:320px; display:none; flex-direction:column; z-index:70; overflow:hidden;
+}
+.ms-panel.open{display:flex;}
+.ms-panel-search{padding:8px;border-bottom:1px solid var(--border);}
+.ms-panel-search input{width:100%;padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:12px;}
+.ms-panel-actions{display:flex;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--border);}
+.ms-panel-actions span{font-size:11px;color:var(--blue);font-weight:700;cursor:pointer;}
+.ms-panel-list{overflow-y:auto;padding:4px 0;}
+.ms-opt{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:12.5px;cursor:pointer;}
+.ms-opt:hover{background:var(--surface-hover);}
+.ms-opt input{accent-color:var(--blue);}
+.ms-opt .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.ms-opt .cnt{color:var(--text-faint);font-size:10.5px;}
+.date-range{display:flex;align-items:center;gap:5px;background:var(--surface-alt);border:1px solid var(--border);border-radius:9px;padding:4px 8px;}
+.date-range input[type=date]{border:none;background:transparent;color:var(--text);font-size:12px;padding:2px;}
+.date-range span{color:var(--text-faint);font-size:11px;}
+.search-box{position:relative;flex:1;min-width:160px;max-width:260px;}
+.search-box input{width:100%;padding:8px 12px 8px 30px;border-radius:9px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:12.5px;}
+.search-box::before{content:"🔎";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.6;}
+
+/* Layout */
+.container{max-width:1500px;margin:0 auto;padding:20px;}
+.app-section{margin-bottom:34px; animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.section-title{font-size:16px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:8px;}
+.section-sub{font-size:12px;color:var(--text-muted);}
+.section-actions{display:flex;gap:6px;}
+
+.grid{display:grid;gap:14px;}
+.grid-kpi{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+@media(max-width:1100px){.grid-4{grid-template-columns:repeat(2,1fr);}.grid-3{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:640px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+
+.card{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px;
+  box-shadow:var(--shadow); transition:transform .15s ease, box-shadow .15s ease;
+}
+.card:hover{box-shadow:var(--shadow-lg);}
+.kpi-card{display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;}
+.kpi-icon{font-size:18px;}
+.kpi-label{font-size:11.5px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+.kpi-value{font-size:26px;font-weight:800;letter-spacing:-.5px;}
+.kpi-foot{font-size:11px;color:var(--text-faint);}
+.kpi-card.good .kpi-value{color:var(--green-text);}
+.kpi-card.warn .kpi-value{color:var(--yellow-text);}
+.kpi-card.bad .kpi-value{color:var(--red-text);}
+.kpi-bar{position:absolute;left:0;top:0;bottom:0;width:4px;}
+.kpi-card.good .kpi-bar{background:var(--green);}
+.kpi-card.warn .kpi-bar{background:var(--yellow);}
+.kpi-card.bad .kpi-bar{background:var(--red);}
+.kpi-card.neutral .kpi-bar{background:var(--blue);}
+
+.chart-card{display:flex;flex-direction:column;gap:8px;}
+.chart-card-head{display:flex;align-items:center;justify-content:space-between;}
+.chart-card-title{font-size:13px;font-weight:700;}
+.chart-wrap{position:relative;width:100%;}
+canvas{width:100%;display:block;}
+.png-btn{border:none;background:none;color:var(--text-faint);font-size:13px;padding:2px 6px;border-radius:6px;}
+.png-btn:hover{background:var(--surface-hover);color:var(--text);}
+
+.action-card{border-left:4px solid var(--blue);}
+.action-value{font-size:22px;font-weight:800;}
+.action-label{font-size:11.5px;color:var(--text-muted);font-weight:600;}
+
+.alert-card{background:var(--red-bg);border:1px solid transparent;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;color:var(--red-text);font-size:13px;font-weight:600;}
+.alert-card.warn{background:var(--yellow-bg);color:var(--yellow-text);}
+.alert-card.info{background:var(--blue-bg);color:var(--blue-text);}
+.alert-icon{font-size:16px;}
+.no-alerts{background:var(--green-bg);color:var(--green-text);border-radius:12px;padding:14px;font-size:13px;font-weight:600;}
+
+.insight-card{background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;}
+.insight-card b{color:var(--blue-text);}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+th{color:var(--text-muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.3px;cursor:pointer;position:sticky;top:0;background:var(--surface);user-select:none;}
+th:hover{color:var(--text);}
+th.sorted::after{content:" ▾";}
+th.sorted.asc::after{content:" ▴";}
+tbody tr:hover{background:var(--surface-hover);}
+.table-scroll{max-height:460px;overflow:auto;border:1px solid var(--border);border-radius:12px;}
+.table-scroll table{font-size:12px;}
+.row-red{background:var(--red-bg) !important;}
+.row-red td{color:var(--red-text);}
+.row-yellow{background:var(--yellow-bg) !important;}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;}
+.badge.green{background:var(--green-bg);color:var(--green-text);}
+.badge.yellow{background:var(--yellow-bg);color:var(--yellow-text);}
+.badge.red{background:var(--red-bg);color:var(--red-text);}
+.badge.blue{background:var(--blue-bg);color:var(--blue-text);}
+.badge.gray{background:var(--surface-hover);color:var(--text-muted);}
+.link-name{color:var(--blue-text);font-weight:700;cursor:pointer;text-decoration:none;}
+.link-name:hover{text-decoration:underline;}
+.ellipsis{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+.rank-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--border);}
+.rank-row:last-child{border-bottom:none;}
+.rank-num{width:22px;height:22px;border-radius:7px;background:var(--surface-alt);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--text-muted);flex-shrink:0;}
+.rank-num.top1{background:var(--green);color:#fff;}
+.rank-num.top2{background:var(--yellow);color:#fff;}
+.rank-num.top3{background:#94a3b8;color:#fff;}
+.rank-name{flex:1;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rank-meta{font-size:11px;color:var(--text-muted);}
+.rank-val{font-size:13px;font-weight:800;}
+
+.heatgrid{display:grid;gap:3px;}
+.heatcell{border-radius:6px;padding:6px 4px;font-size:10.5px;text-align:center;color:#0f172a;font-weight:700;}
+.heat-rowlabel{font-size:11px;font-weight:700;color:var(--text-muted);display:flex;align-items:center;padding-right:6px;}
+
+.treemap{display:flex;flex-wrap:wrap;gap:3px;height:260px;}
+.tm-item{border-radius:8px;padding:8px;color:#fff;font-weight:700;font-size:11.5px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;position:relative;}
+.tm-item .tm-val{font-size:10px;font-weight:600;opacity:.9;}
+
+.wordcloud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;}
+.wc-word{padding:4px 10px;border-radius:20px;background:var(--surface-alt);border:1px solid var(--border);color:var(--text);font-weight:700;}
+
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.tab-btn{padding:6px 13px;border-radius:9px;border:1px solid var(--border);background:var(--surface-alt);font-size:12px;font-weight:700;color:var(--text-muted);}
+.tab-btn.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(10,15,25,.55);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:16px;max-width:900px;width:100%;box-shadow:var(--shadow-lg);animation:fadeIn .2s ease;}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border);}
+.modal-title{font-size:15px;font-weight:800;}
+.modal-body{padding:16px 20px;max-height:70vh;overflow:auto;}
+.modal-close{background:none;border:none;font-size:20px;color:var(--text-muted);}
+
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 20px;gap:14px;}
+.empty-icon{font-size:52px;}
+.empty-title{font-size:20px;font-weight:800;}
+.empty-sub{font-size:13.5px;color:var(--text-muted);max-width:480px;line-height:1.6;}
+.drop-zone{border:2px dashed var(--border);border-radius:16px;padding:34px 50px;margin-top:8px;background:var(--surface-alt);transition:.15s;}
+.drop-zone.drag{border-color:var(--blue);background:var(--blue-bg);}
+
+.loading-overlay{position:fixed;inset:0;background:rgba(10,15,25,.4);z-index:300;display:none;align-items:center;justify-content:center;}
+.loading-overlay.open{display:flex;}
+.spinner-box{background:var(--surface);padding:26px 34px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:var(--shadow-lg);}
+.spinner{width:34px;height:34px;border:4px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner-text{font-size:12.5px;font-weight:700;color:var(--text-muted);}
+
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:400;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-lg);border-radius:10px;padding:10px 16px;font-size:12.5px;font-weight:600;animation:fadeIn .2s ease;max-width:340px;}
+.toast.err{color:var(--red-text);border-color:var(--red);}
+.toast.ok{color:var(--green-text);border-color:var(--green);}
+
+footer{text-align:center;padding:26px;color:var(--text-faint);font-size:11.5px;}
+
+@media print{
+  .app-header,.filter-bar,.no-print,.section-actions,.png-btn{display:none !important;}
+  body{background:#fff;color:#000;}
+  .app-section{break-inside:avoid;}
+  .card{box-shadow:none;border:1px solid #ccc;}
+}
+.print-only{display:none;}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner-box"><div class="spinner"></div><div class="spinner-text" id="loadingText">Processing file…</div></div></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<header class="app-header no-print">
+  <div class="brand">
+    <div class="brand-badge">🏠</div>
+    <div>
+      <div class="brand-title">Hostel Operations Control Room</div>
+      <div class="brand-sub" id="fileStatus">No file loaded</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="status-pill" id="liveStatusPill">🔄 Connecting…</span>
+    <span class="status-pill" id="lastUpdated"></span>
+    <button class="btn btn-icon" id="themeToggle" title="Toggle theme">🌙</button>
+    <button class="btn" id="exportPdfBtn">📄 Export PDF Summary</button>
+    <button class="btn btn-primary" id="refreshSheetBtn" title="Re-fetch the latest data from Google Sheets">🔄 Refresh</button>
+  </div>
+</header>
+
+<div class="filter-bar hidden no-print" id="filterBar">
+  <div class="date-range">
+    <input type="date" id="dateFrom"><span>→</span><input type="date" id="dateTo">
+  </div>
+  <div id="filterSlots"></div>
+  <div class="search-box"><input type="text" id="searchBox" placeholder="Search ID, resident, description…"></div>
+  <button class="btn btn-sm" id="resetFiltersBtn">↺ Reset Filters</button>
+  <span class="status-pill" id="filterCountPill"></span>
+</div>
+
+<div class="container">
+
+  <div class="tabs no-print" id="pageTabs" style="display:none;margin:0 0 16px;">
+    <button class="tab-btn page-tab-btn active" data-page="exec" type="button">📊 Executive Summary</button>
+    <button class="tab-btn page-tab-btn" data-page="ops" type="button">🗂 Full Operations Dashboard</button>
+  </div>
+
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">🏨</div>
+    <div class="empty-title">Connecting to Google Sheet…</div>
+    <div class="empty-sub">This dashboard syncs live from your Google Sheet. Columns are mapped automatically by header name — Request ID, Created On, Property Name, Status, Category, Priority, Assigned To, Due Date, Overdue, Reopened, Resolution Time, and more. If this message doesn't go away, click Refresh above and make sure the sheet is published to the web.</div>
+  </div>
+
+  <div id="execRoot" style="display:none;">
+
+    <section class="app-section" id="sec-exec-summary">
+      <div class="section-head"><div class="section-title">📊 Executive Ticket Summary</div><div class="section-sub">Property-wise health overview — everything you need in one glance</div></div>
+      <div class="grid grid-kpi" id="execSummaryCards"></div>
+    </section>
+
+    <section class="app-section">
+      <div class="card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;">
+        <div class="date-range"><input type="date" id="execDateFrom"><span>→</span><input type="date" id="execDateTo"></div>
+        <div id="execFilterSlots" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;"></div>
+        <div class="search-box"><input type="text" id="execSearchBox" placeholder="Search property, ticket ID, resident, room…"></div>
+        <button class="btn btn-sm" id="execResetFiltersBtn" type="button">↺ Reset Filters</button>
+        <span class="status-pill" id="execFilterCountPill" style="margin-left:auto;"></span>
+      </div>
+    </section>
+
+    <section class="app-section">
+      <div class="section-head"><div class="section-title">🏨 Property Health Table</div><div class="section-sub">Click a row for full ticket detail · click a daily-movement number to see just those tickets · click a Ticket ID to open full details</div></div>
+      <div class="table-scroll" style="max-height:640px;">
+        <table id="execTable">
+          <thead><tr>
+            <th data-key="name">Property / Hostel</th>
+            <th data-key="total">Total Tickets</th>
+            <th data-key="open">Open</th>
+            <th data-key="inProgress">In Progress</th>
+            <th data-key="pending">Pending</th>
+            <th data-key="closedToday">Closed Today</th>
+            <th data-key="overdue24">Overdue (&gt;24 hrs)</th>
+            <th data-key="highPriorityOpen">High Priority</th>
+            <th data-key="openedToday">Opened Today</th>
+            <th data-key="closedToday">Closed Today</th>
+            <th data-key="openedYesterday">Opened Yesterday</th>
+            <th data-key="closedYesterday">Closed Yesterday</th>
+            <th data-key="openedD2">Opened D-2</th>
+            <th data-key="closedD2">Closed D-2</th>
+            <th data-key="cat:Housekeeping">Housekeeping</th>
+            <th data-key="cat:Maintenance">Maintenance</th>
+            <th data-key="cat:Electrical">Electrical</th>
+            <th data-key="cat:Plumbing">Plumbing</th>
+            <th data-key="cat:WiFi/Internet">WiFi/Internet</th>
+            <th data-key="cat:Furniture">Furniture</th>
+            <th data-key="cat:Others">Others</th>
+            <th data-key="oldestAgeHours">Oldest Ticket Aging</th>
+            <th data-key="staffCount">Assigned Staff</th>
+            <th>Action</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="dashboardRoot" style="display:none;">
+
+  <div class="print-only" id="printHeader" style="display:none;"></div>
+
+  <!-- KPI -->
+  <section class="app-section" id="sec-kpi">
+    <div class="section-head"><div class="section-title">📊 Executive KPI Overview</div><div class="section-sub" id="kpiRangeLabel"></div></div>
+    <div class="grid grid-kpi" id="kpiGrid"></div>
+    <div class="grid grid-2" style="margin-top:14px;">
+      <div class="card">
+        <div class="chart-card-title" style="margin-bottom:8px;">⏱ Avg Resolution Time by Property (Top / Bottom)</div>
+        <div id="avgResPropertyList"></div>
+      </div>
+      <div class="card">
+        <div class="chart-card-title" style="margin-bottom:8px;">⏱ Avg Resolution Time by Staff (Top / Bottom)</div>
+        <div id="avgResStaffList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Action Center -->
+  <section class="app-section" id="sec-action">
+    <div class="section-head"><div class="section-title">⚡ Today's Action Center</div><div class="section-sub" id="todayLabel"></div></div>
+    <div class="grid grid-kpi" id="actionGrid"></div>
+  </section>
+
+  <!-- Alerts -->
+  <section class="app-section" id="sec-alerts">
+    <div class="section-head"><div class="section-title">🚨 Management Alerts</div></div>
+    <div class="grid grid-2" id="alertsGrid"></div>
+  </section>
+
+  <!-- Insights -->
+  <section class="app-section" id="sec-insights">
+    <div class="section-head"><div class="section-title">💡 Automatic Insights</div></div>
+    <div class="grid grid-2" id="insightsGrid"></div>
+  </section>
+
+  <!-- Status Dashboard -->
+  <section class="app-section" id="sec-status">
+    <div class="section-head"><div class="section-title">📈 Ticket Status Dashboard</div></div>
+    <div class="grid grid-2">
+      <div class="card chart-card"><div class="chart-card-head"><div class="chart-card-title">Open vs Closed</div><button class="png-btn" data-png="openClosedChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="openClosedChart" height="220"></canvas></div></div>
+      <div class="card chart-card"><div class="chart-card-head"><div class="chart-card-title">Status Distribution</div><button class="png-btn" data-png="statusDistChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="statusDistChart" height="220"></canvas></div></div>
+      <div class="card chart-card"><div class="chart-card-head"><div class="chart-card-title">Daily Ticket Trend (last 30 days)</div><button class="png-btn" data-png="dailyTrendChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="dailyTrendChart" height="220"></canvas></div></div>
+      <div class="card chart-card"><div class="chart-card-head"><div class="chart-card-title">Weekly Trend</div><button class="png-btn" data-png="weeklyTrendChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="weeklyTrendChart" height="220"></canvas></div></div>
+      <div class="card chart-card"><div class="chart-card-head"><div class="chart-card-title">Monthly Trend</div><button class="png-btn" data-png="monthlyTrendChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="monthlyTrendChart" height="220"></canvas></div></div>
+      <div class="card chart-card"><div class="chart-card-head"><div class="chart-card-title">Created vs Resolved (daily)</div><button class="png-btn" data-png="createdResolvedChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="createdResolvedChart" height="220"></canvas></div></div>
+      <div class="card chart-card" style="grid-column:1/-1;"><div class="chart-card-head"><div class="chart-card-title">Running Backlog (open tickets over time)</div><button class="png-btn" data-png="backlogChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="backlogChart" height="180"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- SLA -->
+  <section class="app-section" id="sec-sla">
+    <div class="section-head"><div class="section-title">🎯 SLA Dashboard</div><div class="section-sub">SLA = resolved on/before Due Date, or still within Due Date if open</div></div>
+    <div class="grid grid-kpi" id="slaGrid"></div>
+    <div class="card chart-card" style="margin-top:14px;"><div class="chart-card-head"><div class="chart-card-title">Resolution Time Distribution (hrs)</div><button class="png-btn" data-png="slaHistChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="slaHistChart" height="200"></canvas></div></div>
+  </section>
+
+  <!-- Overdue -->
+  <section class="app-section" id="sec-overdue">
+    <div class="section-head"><div class="section-title">⏰ Overdue Dashboard</div><div class="section-sub">Sorted oldest first · rows &gt;3 days overdue highlighted red</div></div>
+    <div class="table-scroll"><table id="overdueTable"><thead><tr><th>Request ID</th><th>Created On</th><th>Property</th><th>Category</th><th>Priority</th><th>Assigned To</th><th>Due Date</th><th>Days Overdue</th><th>Description</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- Staff Performance -->
+  <section class="app-section" id="sec-staff">
+    <div class="section-head"><div class="section-title">👷 Staff Performance Dashboard</div><div class="section-sub">Click a name to drill down</div></div>
+    <div class="grid grid-2" style="margin-bottom:14px;">
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">🏆 Best Performers</div><div id="bestStaffList"></div></div>
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">⚠️ Needs Attention</div><div id="worstStaffList"></div></div>
+    </div>
+    <div class="table-scroll"><table id="staffTable"><thead><tr><th>Assigned To</th><th>Assigned</th><th>Closed</th><th>Open</th><th>Overdue</th><th>Avg Res (hrs)</th><th>Reopened</th><th>Closure %</th><th>SLA %</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- Property Performance -->
+  <section class="app-section" id="sec-property">
+    <div class="section-head"><div class="section-title">🏢 Property Performance</div></div>
+    <div class="card chart-card" style="margin-bottom:14px;"><div class="chart-card-head"><div class="chart-card-title">Property Comparison — Total vs Overdue</div><button class="png-btn" data-png="propertyBarChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="propertyBarChart" height="240"></canvas></div></div>
+    <div class="card" style="margin-bottom:14px;"><div class="chart-card-title" style="margin-bottom:8px;">Property × Category Heatmap (ticket volume)</div><div id="propertyHeatmap" style="overflow-x:auto;"></div></div>
+    <div class="table-scroll"><table id="propertyTable"><thead><tr><th>Property</th><th>Total</th><th>Open</th><th>Closed</th><th>Overdue</th><th>Avg Res (hrs)</th><th>Reopened</th><th>High Priority</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- Category Analysis -->
+  <section class="app-section" id="sec-category">
+    <div class="section-head"><div class="section-title">🗂 Category Analysis</div></div>
+    <div class="grid grid-2">
+      <div class="card chart-card"><div class="chart-card-head"><div class="chart-card-title">Complaint Categories</div><button class="png-btn" data-png="categoryPieChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="categoryPieChart" height="230"></canvas></div></div>
+      <div class="card chart-card"><div class="chart-card-head"><div class="chart-card-title">Top 10 Complaint Sub-Types</div><button class="png-btn" data-png="top10Chart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="top10Chart" height="230"></canvas></div></div>
+      <div class="card" style="grid-column:1/-1;"><div class="chart-card-title" style="margin-bottom:8px;">Category Volume — Treemap</div><div class="treemap" id="categoryTreemap"></div></div>
+      <div class="card chart-card" style="grid-column:1/-1;"><div class="chart-card-head"><div class="chart-card-title">Trend by Top Categories (weekly)</div><button class="png-btn" data-png="categoryTrendChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="categoryTrendChart" height="220"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- Priority -->
+  <section class="app-section" id="sec-priority">
+    <div class="section-head"><div class="section-title">🔺 Priority Dashboard</div></div>
+    <div class="grid grid-kpi" id="priorityGrid"></div>
+    <div class="card chart-card" style="margin-top:14px;"><div class="chart-card-head"><div class="chart-card-title">Avg Resolution Time by Priority</div><button class="png-btn" data-png="priorityResChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="priorityResChart" height="200"></canvas></div></div>
+  </section>
+
+  <!-- Reopened -->
+  <section class="app-section" id="sec-reopened">
+    <div class="section-head"><div class="section-title">🔁 Reopened Tickets</div><div class="section-sub">Repeat failures — same ticket reopened more than once highlighted</div></div>
+    <div class="table-scroll"><table id="reopenedTable"><thead><tr><th>Request ID</th><th>Property</th><th>Category</th><th>Assigned To</th><th>Reopened Count</th><th>Res Time (hrs)</th><th>Description</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- Student Experience -->
+  <section class="app-section" id="sec-student">
+    <div class="section-head"><div class="section-title">🎓 Student Experience Dashboard</div></div>
+    <div class="grid grid-3">
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">Top Residents Raising Complaints</div><div id="topResidentsList"></div></div>
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">Rooms with Max Complaints</div><div id="topRoomsList"></div></div>
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">Properties — Highest Complaints</div><div id="topPropertiesList"></div></div>
+    </div>
+  </section>
+
+  <!-- Aging -->
+  <section class="app-section" id="sec-aging">
+    <div class="section-head"><div class="section-title">⏳ Aging Analysis</div></div>
+    <div class="grid grid-2">
+      <div class="card chart-card"><div class="chart-card-head"><div class="chart-card-title">Open Tickets Aging</div><button class="png-btn" data-png="agingOpenChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="agingOpenChart" height="200"></canvas></div></div>
+      <div class="card chart-card"><div class="chart-card-head"><div class="chart-card-title">Overdue Tickets Aging</div><button class="png-btn" data-png="agingOverdueChart">⬇ PNG</button></div><div class="chart-wrap"><canvas id="agingOverdueChart" height="200"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- Root Cause -->
+  <section class="app-section" id="sec-rootcause">
+    <div class="section-head"><div class="section-title">🔍 Root Cause Analysis</div></div>
+    <div class="grid grid-2">
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">Most Common Sub-Categories</div><div id="commonSubcatList"></div></div>
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">Longest Pending Issue Types (avg open age)</div><div id="longestPendingList"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px;"><div class="chart-card-title" style="margin-bottom:8px;">Keyword Frequency in Descriptions</div><div class="wordcloud" id="keywordCloud"></div></div>
+  </section>
+
+  <!-- Leaderboard -->
+  <section class="app-section" id="sec-leaderboard">
+    <div class="section-head"><div class="section-title">🏆 Leaderboard</div></div>
+    <div class="grid grid-3">
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">⚡ Fastest Resolution (Staff)</div><div id="lbFastest"></div></div>
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">✅ Highest Closure % (Staff)</div><div id="lbClosure"></div></div>
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">🛡 Lowest Overdue % (Staff, min 3 tickets)</div><div id="lbOverdue"></div></div>
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">🥇 Top Property</div><div id="lbTopProperty"></div></div>
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">🚧 Worst Property</div><div id="lbWorstProperty"></div></div>
+      <div class="card"><div class="chart-card-title" style="margin-bottom:6px;">📈 Most Improved (staff, resolution time)</div><div id="lbImproved"></div></div>
+    </div>
+  </section>
+
+  <!-- Drill down -->
+  <section class="app-section" id="sec-drilldown">
+    <div class="section-head">
+      <div class="section-title">📋 Drill-Down Ticket Table</div>
+    </div>
+    <div class="table-scroll"><table id="drilldownTable"><thead><tr>
+      <th data-key="id">Request ID</th><th data-key="createdOn">Created</th><th data-key="property">Property</th><th data-key="room">Room</th><th data-key="resident">Resident</th><th data-key="category">Category</th><th data-key="subCategory">Sub Category</th><th data-key="priority">Priority</th><th data-key="status">Status</th><th data-key="assignedTo">Assigned To</th><th data-key="dueDate">Due Date</th><th data-key="resolutionHrs">Res. Hrs</th><th data-key="overdue">Overdue</th><th data-key="reopened">Reopened</th><th data-key="description">Description</th>
+    </tr></thead><tbody></tbody></table></div>
+    <div style="text-align:center;margin-top:8px;"><button class="btn btn-sm" id="loadMoreBtn" style="display:none;">Load more rows</button></div>
+  </section>
+
+  </div>
+</div>
+
+<footer class="no-print">Hostel Operations Control Room · 100% client-side · Your data never leaves this browser</footer>
+
+<div class="modal-overlay" id="staffModal">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="staffModalTitle">Staff Detail</div><button class="modal-close" id="staffModalClose">✕</button></div>
+    <div class="modal-body" id="staffModalBody"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ticketModal">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="ticketModalTitle">Ticket Detail</div><button class="modal-close" id="ticketModalClose">✕</button></div>
+    <div class="modal-body" id="ticketModalBody"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   HOSTEL OPERATIONS CONTROL ROOM — single-file dashboard
+   ============================================================ */
+
+/* ---------- Utilities ---------- */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+const fmtNum = n => (n === null || n === undefined || isNaN(n)) ? '—' : Number(n).toLocaleString('en-IN');
+const fmtPct = n => (n === null || n === undefined || isNaN(n)) ? '—' : (Math.round(n * 10) / 10) + '%';
+const fmtHrs = n => (n === null || n === undefined || isNaN(n)) ? '—' : (Math.round(n * 10) / 10) + 'h';
+const fmtDate = d => !d ? '—' : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dayMs = 86400000;
+function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+function daysBetween(a, b) { return Math.round((startOfDay(b) - startOfDay(a)) / dayMs); }
+function debounce(fn, ms) { let t; return function () { clearTimeout(t); const args = arguments; t = setTimeout(() => fn.apply(null, args), ms); }; }
+function escapeHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function showToast(msg, type) {
+  const wrap = $('#toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 5000);
+}
+function showLoading(text) { $('#loadingText').textContent = text || 'Processing…'; $('#loadingOverlay').classList.add('open'); }
+function hideLoading() { $('#loadingOverlay').classList.remove('open'); }
+
+const PALETTE = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0d9488', '#db2777', '#65a30d', '#0891b2', '#9333ea', '#f97316', '#0ea5e9'];
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+
+/* ---------- CSV Parser (RFC4180-ish) ---------- */
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else { inQuotes = false; } }
+      else field += c;
+    } else {
+      if (c === '"') inQuotes = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\r') { /* skip */ }
+      else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else field += c;
+    }
+  }
+  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+  while (rows.length && rows[rows.length - 1].length === 1 && rows[rows.length - 1][0] === '') rows.pop();
+  return rowsToRecords(rows);
+}
+function rowsToRecords(rows) {
+  if (!rows.length) return { headers: [], records: [] };
+  const headers = rows[0].map(h => String(h == null ? '' : h).trim());
+  const records = [];
+  for (let r = 1; r < rows.length; r++) {
+    const rowArr = rows[r];
+    if (!rowArr || (rowArr.length === 1 && (rowArr[0] === '' || rowArr[0] == null))) continue;
+    const rec = {};
+    let hasAny = false;
+    for (let c = 0; c < headers.length; c++) {
+      const v = rowArr[c] !== undefined && rowArr[c] !== null ? String(rowArr[c]).trim() : '';
+      if (v) hasAny = true;
+      rec[headers[c]] = v;
+    }
+    if (hasAny) records.push(rec);
+  }
+  return { headers, records };
+}
+
+/* ---------- XLSX Parser (no external libs — native ZIP + DecompressionStream) ---------- */
+async function parseXLSX(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const dv = new DataView(arrayBuffer);
+  // find End Of Central Directory
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 66000); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd === -1) throw new Error('Not a valid ZIP/XLSX file');
+  const entryCount = dv.getUint16(eocd + 10, true);
+  let cdOffset = dv.getUint32(eocd + 16, true);
+  const entries = {};
+  for (let i = 0; i < entryCount; i++) {
+    if (dv.getUint32(cdOffset, true) !== 0x02014b50) break;
+    const compMethod = dv.getUint16(cdOffset + 10, true);
+    const compSize = dv.getUint32(cdOffset + 20, true);
+    const nameLen = dv.getUint16(cdOffset + 28, true);
+    const extraLen = dv.getUint16(cdOffset + 30, true);
+    const commentLen = dv.getUint16(cdOffset + 32, true);
+    const localHeaderOffset = dv.getUint32(cdOffset + 42, true);
+    const name = new TextDecoder('utf-8').decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+    entries[name] = { compMethod, compSize, localHeaderOffset };
+    cdOffset += 46 + nameLen + extraLen + commentLen;
+  }
+  async function readEntry(name) {
+    const e = entries[name];
+    if (!e) return null;
+    const lh = e.localHeaderOffset;
+    if (dv.getUint32(lh, true) !== 0x04034b50) throw new Error('Bad local header for ' + name);
+    const nameLen = dv.getUint16(lh + 26, true);
+    const extraLen = dv.getUint16(lh + 28, true);
+    const dataStart = lh + 30 + nameLen + extraLen;
+    const compBytes = bytes.subarray(dataStart, dataStart + e.compSize);
+    let outBytes;
+    if (e.compMethod === 0) outBytes = compBytes;
+    else if (e.compMethod === 8) {
+      if (typeof DecompressionStream === 'undefined') throw new Error('DecompressionStream unsupported');
+      const ds = new DecompressionStream('deflate-raw');
+      const srcStream = new ReadableStream({ start(controller) { controller.enqueue(compBytes); controller.close(); } });
+      const stream = srcStream.pipeThrough(ds);
+      outBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    } else throw new Error('Unsupported zip compression method');
+    return new TextDecoder('utf-8').decode(outBytes);
+  }
+  const sharedStringsXml = await readEntry('xl/sharedStrings.xml');
+  let sharedStrings = [];
+  if (sharedStringsXml) {
+    const xdoc = new DOMParser().parseFromString(sharedStringsXml, 'application/xml');
+    sharedStrings = $$('si', xdoc).map(si => {
+      const tNodes = $$('t', si);
+      return tNodes.map(t => t.textContent).join('');
+    });
+  }
+  // find workbook sheet order + first visible sheet path
+  let sheetPath = null;
+  const wbXml = await readEntry('xl/workbook.xml');
+  const relsXml = await readEntry('xl/_rels/workbook.xml.rels');
+  if (wbXml && relsXml) {
+    const wbDoc = new DOMParser().parseFromString(wbXml, 'application/xml');
+    const relDoc = new DOMParser().parseFromString(relsXml, 'application/xml');
+    const relMap = {};
+    $$('Relationship', relDoc).forEach(r => { relMap[r.getAttribute('Id')] = r.getAttribute('Target'); });
+    const sheetEls = $$('sheet', wbDoc);
+    if (sheetEls.length) {
+      const rid = sheetEls[0].getAttribute('r:id') || sheetEls[0].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      let target = rid && relMap[rid];
+      if (target) { if (!target.startsWith('xl/') && !target.startsWith('/')) target = 'xl/' + target; sheetPath = target.replace(/^\//, ''); }
+    }
+  }
+  if (!sheetPath) {
+    sheetPath = Object.keys(entries).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort()[0];
+  }
+  const sheetXml = await readEntry(sheetPath);
+  if (!sheetXml) throw new Error('Could not locate worksheet data');
+  const sheetDoc = new DOMParser().parseFromString(sheetXml, 'application/xml');
+  const rowEls = $$('row', sheetDoc);
+  function colLetterToIndex(ref) {
+    const m = ref.match(/^([A-Z]+)/); if (!m) return 0;
+    let idx = 0; const s = m[1];
+    for (let i = 0; i < s.length; i++) idx = idx * 26 + (s.charCodeAt(i) - 64);
+    return idx - 1;
+  }
+  const rows = [];
+  rowEls.forEach(rowEl => {
+    const cells = $$('c', rowEl);
+    const rowArr = [];
+    cells.forEach(c => {
+      const ref = c.getAttribute('r') || '';
+      const idx = colLetterToIndex(ref);
+      const type = c.getAttribute('t');
+      const vEl = c.querySelector('v');
+      const isEl = c.querySelector('is t');
+      let val = '';
+      if (type === 's') { const si = vEl ? parseInt(vEl.textContent, 10) : -1; val = sharedStrings[si] !== undefined ? sharedStrings[si] : ''; }
+      else if (type === 'inlineStr') { val = isEl ? isEl.textContent : ''; }
+      else if (type === 'str' || type === 'b') { val = vEl ? vEl.textContent : ''; }
+      else { val = vEl ? vEl.textContent : ''; if (val !== '' && val !== undefined) val = { __num: true, v: val }; }
+      while (rowArr.length < idx) rowArr.push('');
+      rowArr[idx] = val;
+    });
+    rows.push(rowArr);
+  });
+  // header row = first row; detect date-like columns by header name, convert excel serials
+  if (!rows.length) return { headers: [], records: [] };
+  const headerRow = rows[0].map(v => (v && v.__num) ? v.v : v);
+  const dateColRegex = /date|created|resolved|assigned/i;
+  const finalRows = [headerRow];
+  for (let r = 1; r < rows.length; r++) {
+    const out = [];
+    for (let c = 0; c < headerRow.length; c++) {
+      let cell = rows[r][c];
+      if (cell && cell.__num) {
+        const num = parseFloat(cell.v);
+        if (dateColRegex.test(String(headerRow[c] || '')) && num > 20000 && num < 80000) {
+          const ms = Math.round((num - 25569) * 86400000);
+          const d = new Date(ms);
+          const dd = String(d.getUTCDate()).padStart(2, '0');
+          const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()];
+          out.push(dd + '-' + mon + '-' + d.getUTCFullYear());
+        } else out.push(cell.v);
+      } else out.push(cell || '');
+    }
+    finalRows.push(out);
+  }
+  return rowsToRecords(finalRows);
+}
+
+/* ---------- Date parsing ---------- */
+const MONTHS = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 };
+function parseDateFlexible(str) {
+  if (str === null || str === undefined) return null;
+  str = String(str).trim();
+  if (!str) return null;
+  let m = str.match(/^(\d{1,2})[-\/ ]([A-Za-z]{3,})[-\/ ](\d{2,4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) {
+    const mon = MONTHS[m[2].slice(0, 3).toLowerCase()];
+    if (mon !== undefined) {
+      let yr = parseInt(m[3], 10); if (yr < 100) yr += 2000;
+      const d = new Date(yr, mon, parseInt(m[1], 10), m[4] ? parseInt(m[4], 10) : 0, m[5] ? parseInt(m[5], 10) : 0, m[6] ? parseInt(m[6], 10) : 0);
+      return isNaN(d.getTime()) ? null : d;
+    }
+  }
+  m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) {
+    const d = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10), m[4] ? parseInt(m[4], 10) : 0, m[5] ? parseInt(m[5], 10) : 0, m[6] ? parseInt(m[6], 10) : 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:[ T](\d{1,2}):(\d{2}))?/);
+  if (m) {
+    let a = parseInt(m[1], 10), b = parseInt(m[2], 10), yr = parseInt(m[3], 10); if (yr < 100) yr += 2000;
+    let day, mon;
+    if (a > 12) { day = a; mon = b - 1; } else if (b > 12) { day = b; mon = a - 1; } else { day = a; mon = b - 1; }
+    const d = new Date(yr, mon, day, m[4] ? parseInt(m[4], 10) : 0, m[5] ? parseInt(m[5], 10) : 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  const fb = new Date(str);
+  return isNaN(fb.getTime()) ? null : fb;
+}
+
+/* ---------- Column Mapping ---------- */
+function normalizeHeader(h) { return String(h).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+const FIELD_ALIASES = {
+  id: ['requestid', 'ticketid', 'id', 'requestno'],
+  createdOn: ['createdon', 'createddate', 'createdat', 'raiseddate', 'raisedon'],
+  raisedBy: ['raisedby', 'requestedby', 'reportedby'],
+  role: ['role', 'raisedbyrole'],
+  property: ['propertyname', 'property', 'hostel', 'hostelname'],
+  room: ['roomname', 'room', 'roomno', 'roomnumber'],
+  resident: ['residentname', 'resident', 'studentname'],
+  residentEmail: ['residentemail', 'email', 'studentemail'],
+  status: ['status', 'ticketstatus'],
+  category: ['category', 'complaintcategory'],
+  subCategory: ['subcategory', 'subcat', 'complaintsubcategory'],
+  priority: ['priority', 'severity'],
+  assignedOn: ['assignedon', 'assigneddate'],
+  assignedTo: ['assignedto', 'assignee', 'staff', 'assignedstaff'],
+  dueDate: ['duedate', 'slaby', 'targetdate'],
+  overdueFlag: ['overdue', 'isoverdue'],
+  reopenedFlag: ['reopened', 'isreopened'],
+  reopenedCounter: ['reopenedcounter', 'reopencount', 'reopenedcount', 'reopentimes'],
+  resolutionHrs: ['resolutiontimehrs', 'resolutiontime', 'resolutionhours', 'resolutiontimeinhrs'],
+  resolvedOn: ['resolvedon', 'resolveddate', 'closedon', 'closeddate'],
+  description: ['description', 'desc', 'complaintdescription', 'comments', 'remarks']
+};
+function buildColumnMap(headers) {
+  const normMap = {};
+  headers.forEach(h => { const n = normalizeHeader(h); if (!(n in normMap)) normMap[n] = h; });
+  const map = {};
+  for (const canon in FIELD_ALIASES) {
+    const aliases = FIELD_ALIASES[canon];
+    for (let i = 0; i < aliases.length; i++) { if (normMap[aliases[i]] !== undefined) { map[canon] = normMap[aliases[i]]; break; } }
+  }
+  return map;
+}
+
+/* ---------- Record normalization ---------- */
+const CLOSED_RX = /resolved|closed|completed|cancelled|canceled|rejected|done/i;
+const PENDING_RX = /new|pending|unassigned|scheduled/i;
+function truthy(v) { if (!v) return false; const s = String(v).trim().toLowerCase(); return s === 'yes' || s === 'y' || s === 'true' || s === '1'; }
+
+function normalizeRecords(records, map) {
+  const today = startOfDay(new Date());
+  return records.map((r, i) => {
+    const status = (r[map.status] || '').trim();
+    const isClosed = CLOSED_RX.test(status);
+    const isOpen = !isClosed;
+    const createdOn = parseDateFlexible(r[map.createdOn]);
+    const dueDate = parseDateFlexible(r[map.dueDate]);
+    const resolvedOn = parseDateFlexible(r[map.resolvedOn]);
+    const assignedOn = parseDateFlexible(r[map.assignedOn]);
+    const assignedTo = (r[map.assignedTo] || '').trim();
+    const overdueCol = truthy(r[map.overdueFlag]);
+    const liveOverdue = isOpen && dueDate ? (startOfDay(dueDate) < today) : false;
+    const overdue = overdueCol || liveOverdue;
+    let resolutionHrs = parseFloat(r[map.resolutionHrs]);
+    if (isNaN(resolutionHrs)) resolutionHrs = null;
+    if (resolutionHrs === null && resolvedOn && createdOn) resolutionHrs = Math.max(0, (resolvedOn - createdOn) / 3600000);
+    let reopenedCounter = parseInt(r[map.reopenedCounter], 10); if (isNaN(reopenedCounter)) reopenedCounter = 0;
+    const reopened = truthy(r[map.reopenedFlag]) || reopenedCounter > 0;
+    const isPending = isOpen && (!assignedTo || PENDING_RX.test(status));
+    const ageDays = createdOn ? daysBetween(createdOn, isClosed && resolvedOn ? resolvedOn : today) : null;
+    const overdueDays = (overdue && dueDate) ? Math.max(0, daysBetween(dueDate, today)) : 0;
+    return {
+      _row: i,
+      id: (r[map.id] || '').trim() || ('#' + (i + 1)),
+      createdOn, raisedBy: (r[map.raisedBy] || '').trim(), role: (r[map.role] || '').trim() || 'Unknown',
+      property: (r[map.property] || '').trim() || 'Unspecified', room: (r[map.room] || '').trim(),
+      resident: (r[map.resident] || '').trim() || (r[map.raisedBy] || '').trim() || 'Unknown',
+      residentEmail: (r[map.residentEmail] || '').trim(),
+      status: status || 'Unknown', category: (r[map.category] || '').trim() || 'Uncategorized',
+      subCategory: (r[map.subCategory] || '').trim() || 'Other', priority: (r[map.priority] || '').trim() || 'Unspecified',
+      assignedOn, assignedTo: assignedTo || 'Unassigned', dueDate, overdue, overdueDays,
+      reopened, reopenedCounter, resolutionHrs, resolvedOn, description: (r[map.description] || '').trim(),
+      isOpen, isClosed, isPending, ageDays
+    };
+  }).filter(t => t.id);
+}
+
+/* ---------- Global State ---------- */
+const State = {
+  data: [], filtered: [],
+  filters: { property: new Set(), assignedTo: new Set(), category: new Set(), subCategory: new Set(), priority: new Set(), status: new Set(), raisedBy: new Set(), role: new Set(), dateFrom: '', dateTo: '', search: '' },
+  sort: { key: 'createdOn', dir: 'desc' },
+  tableLimit: 150,
+  fileName: '',
+  /* --- Executive Summary page state (additive; does not affect existing dashboard state above) --- */
+  page: 'exec',
+  execFiltered: [],
+  execFilters: { property: new Set(), status: new Set(), category: new Set(), priority: new Set(), assignedTo: new Set(), agingBucket: new Set(), dateFrom: '', dateTo: '', search: '' },
+  execSort: { key: 'total', dir: 'desc' },
+  /* Map<propertyName, 'all' | 'openedToday' | 'closedToday' | 'openedYesterday' | 'closedYesterday' | 'openedD2' | 'closedD2'>
+     — tracks which drill-down (full property list, or one specific daily-movement bucket) is expanded per row. */
+  execExpanded: new Map(),
+  /* --- Live Google Sheet state (additive; does not affect existing upload-based state above) --- */
+  liveUrl: '',
+  liveIntervalId: null,
+  liveRefreshMs: 5 * 60 * 1000 // auto-refresh every 5 minutes
+};
+const FILTER_DIMENSIONS = [
+  { key: 'property', label: 'Property' },
+  { key: 'assignedTo', label: 'Assigned To' },
+  { key: 'category', label: 'Category' },
+  { key: 'subCategory', label: 'Sub Category' },
+  { key: 'priority', label: 'Priority' },
+  { key: 'status', label: 'Status' },
+  { key: 'raisedBy', label: 'Raised By' },
+  { key: 'role', label: 'Role' }
+];
+
+/* Safe storage wrapper — some browsers/contexts (private browsing, sandboxed file://,
+   locked-down enterprise policies) throw on any localStorage access. Never let that
+   break filtering or rendering. */
+const safeStorage = {
+  get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } },
+  set(key, val) { try { localStorage.setItem(key, val); } catch (e) { /* storage unavailable — degrade silently */ } }
+};
+function persistFilters() {
+  const out = { dateFrom: State.filters.dateFrom, dateTo: State.filters.dateTo, search: State.filters.search };
+  FILTER_DIMENSIONS.forEach(d => out[d.key] = Array.from(State.filters[d.key]));
+  safeStorage.set('hostelDash_filters', JSON.stringify(out));
+}
+function restoreFilters() {
+  try {
+    const raw = safeStorage.get('hostelDash_filters');
+    if (!raw) return;
+    const obj = JSON.parse(raw);
+    State.filters.dateFrom = obj.dateFrom || ''; State.filters.dateTo = obj.dateTo || ''; State.filters.search = obj.search || '';
+    FILTER_DIMENSIONS.forEach(d => { State.filters[d.key] = new Set(obj[d.key] || []); });
+  } catch (e) { /* ignore malformed storage */ }
+}
+function persistTheme(t) { safeStorage.set('hostelDash_theme', t); }
+function restoreTheme() {
+  const t = safeStorage.get('hostelDash_theme');
+  if (t) { document.documentElement.setAttribute('data-theme', t); $('#themeToggle').textContent = t === 'dark' ? '☀️' : '🌙'; }
+}
+
+/* ---------- Filtering engine ---------- */
+function applyFilters() {
+  const f = State.filters;
+  const from = f.dateFrom ? new Date(f.dateFrom + 'T00:00:00') : null;
+  const to = f.dateTo ? new Date(f.dateTo + 'T23:59:59') : null;
+  const search = f.search.trim().toLowerCase();
+  State.filtered = State.data.filter(t => {
+    if (from && (!t.createdOn || t.createdOn < from)) return false;
+    if (to && (!t.createdOn || t.createdOn > to)) return false;
+    for (let i = 0; i < FILTER_DIMENSIONS.length; i++) {
+      const d = FILTER_DIMENSIONS[i];
+      // State.filters[d.key] holds the set of EXCLUDED (unchecked) values for that dimension.
+      if (f[d.key].size && f[d.key].has(t[d.key])) return false;
+    }
+    if (search) {
+      const hay = (t.id + ' ' + t.resident + ' ' + t.raisedBy + ' ' + t.property + ' ' + t.room + ' ' + t.category + ' ' + t.subCategory + ' ' + t.assignedTo + ' ' + t.description).toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+}
+
+/* ---------- Canvas chart helpers ---------- */
+function prepCanvas(canvas, cssHeight) {
+  const parent = canvas.parentElement;
+  const w = parent.clientWidth || 400;
+  // IMPORTANT: never derive the intended CSS height from canvas.height on repeat calls —
+  // canvas.height gets overwritten below with a devicePixelRatio-scaled pixel value, so
+  // reading it back as the "next" height would compound (double) on every re-render
+  // (filter change, search keystroke, window resize, theme toggle), making charts grow
+  // taller and visually tear apart. Cache the true CSS height once, in a data attribute.
+  let h = cssHeight;
+  if (!h) {
+    if (canvas.dataset.baseHeight) h = parseInt(canvas.dataset.baseHeight, 10);
+    else h = parseInt(canvas.getAttribute('height'), 10) || 200;
+  }
+  canvas.dataset.baseHeight = h;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.style.height = h + 'px';
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function textColor() { return isDark() ? '#94a3b8' : '#64748b'; }
+function gridColor() { return isDark() ? '#243049' : '#e2e8f0'; }
+
+function drawBars(canvas, labels, values, opts) {
+  opts = opts || {};
+  const { ctx, w, h } = prepCanvas(canvas, opts.height);
+  const padL = 34, padB = 34, padT = 12, padR = 12;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const maxV = Math.max(1, ...values);
+  ctx.strokeStyle = gridColor(); ctx.lineWidth = 1; ctx.font = '10px -apple-system,sans-serif'; ctx.fillStyle = textColor();
+  const gridLines = 4;
+  for (let i = 0; i <= gridLines; i++) {
+    const y = padT + plotH - (plotH * i / gridLines);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.fillText(Math.round(maxV * i / gridLines), 2, y + 3);
+  }
+  const n = labels.length;
+  if (!n) { ctx.fillText('No data', w / 2 - 20, h / 2); return; }
+  const bw = plotW / n;
+  const colors = opts.colors || labels.map((_, i) => PALETTE[i % PALETTE.length]);
+  for (let i = 0; i < n; i++) {
+    const bh = (values[i] / maxV) * plotH;
+    const x = padL + i * bw + bw * 0.15;
+    const bwid = bw * 0.7;
+    ctx.fillStyle = opts.singleColor || colors[i];
+    const y = padT + plotH - bh;
+    roundRectTop(ctx, x, y, bwid, bh, 4);
+    ctx.fill();
+    if (opts.showLabels !== false && bw > 22) {
+      ctx.fillStyle = textColor(); ctx.save(); ctx.translate(x + bwid / 2, h - padB + 12);
+      const lbl = String(labels[i]).length > 10 ? String(labels[i]).slice(0, 9) + '…' : labels[i];
+      if (n > 6) { ctx.rotate(-Math.PI / 5); ctx.textAlign = 'right'; } else ctx.textAlign = 'center';
+      ctx.fillText(lbl, 0, 0); ctx.restore();
+    }
+  }
+}
+function roundRectTop(ctx, x, y, w, h, r) {
+  if (h <= 0) { ctx.beginPath(); return; }
+  r = Math.min(r, w / 2, h);
+  ctx.beginPath();
+  ctx.moveTo(x, y + h); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h); ctx.closePath();
+}
+
+function drawMultiLine(canvas, labels, series, opts) {
+  opts = opts || {};
+  const { ctx, w, h } = prepCanvas(canvas, opts.height);
+  const padL = 34, padB = 26, padT = 14, padR = 14;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  let maxV = 1;
+  series.forEach(s => s.data.forEach(v => { if (v > maxV) maxV = v; }));
+  ctx.strokeStyle = gridColor(); ctx.lineWidth = 1; ctx.font = '10px sans-serif'; ctx.fillStyle = textColor();
+  const gridLines = 4;
+  for (let i = 0; i <= gridLines; i++) {
+    const y = padT + plotH - (plotH * i / gridLines);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.fillText(Math.round(maxV * i / gridLines), 2, y + 3);
+  }
+  const n = labels.length;
+  if (n < 2) { if (!n) ctx.fillText('No data', w / 2 - 20, h / 2); }
+  const stepX = n > 1 ? plotW / (n - 1) : 0;
+  const skip = Math.max(1, Math.ceil(n / (plotW / 55)));
+  for (let i = 0; i < n; i += skip) {
+    const x = padL + i * stepX;
+    ctx.fillStyle = textColor(); ctx.textAlign = 'center'; ctx.fillText(labels[i], x, h - 8);
+  }
+  series.forEach((s, si) => {
+    const color = s.color || PALETTE[si % PALETTE.length];
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.beginPath();
+    s.data.forEach((v, i) => { const x = padL + i * stepX; const y = padT + plotH - (v / maxV) * plotH; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    ctx.stroke();
+    if (opts.fill) {
+      ctx.lineTo(padL + (n - 1) * stepX, padT + plotH); ctx.lineTo(padL, padT + plotH); ctx.closePath();
+      ctx.fillStyle = color + '22'; ctx.fill();
+    }
+    ctx.fillStyle = color;
+    s.data.forEach((v, i) => { const x = padL + i * stepX; const y = padT + plotH - (v / maxV) * plotH; if (n <= 40) { ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7); ctx.fill(); } });
+  });
+  if (series.length > 1) {
+    let lx = padL;
+    series.forEach((s, si) => {
+      const color = s.color || PALETTE[si % PALETTE.length];
+      ctx.fillStyle = color; ctx.fillRect(lx, 2, 8, 8);
+      ctx.fillStyle = textColor(); ctx.textAlign = 'left'; ctx.fillText(s.name, lx + 11, 10);
+      lx += ctx.measureText(s.name).width + 30;
+    });
+  }
+}
+
+function drawDonut(canvas, labels, values, opts) {
+  opts = opts || {};
+  const { ctx, w, h } = prepCanvas(canvas, opts.height);
+  const total = values.reduce((a, b) => a + b, 0);
+  const cx = w * 0.32, cy = h / 2, r = Math.min(cx, cy) - 10, ir = r * 0.58;
+  const colors = opts.colors || labels.map((_, i) => PALETTE[i % PALETTE.length]);
+  if (!total) { ctx.fillStyle = textColor(); ctx.fillText('No data', cx - 20, cy); return; }
+  let start = -Math.PI / 2;
+  labels.forEach((lbl, i) => {
+    const slice = (values[i] / total) * Math.PI * 2;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, start + slice); ctx.closePath();
+    ctx.fillStyle = colors[i]; ctx.fill();
+    start += slice;
+  });
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.beginPath(); ctx.arc(cx, cy, ir, 0, 7); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = textColor(); ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(fmtNum(total), cx, cy + 5);
+  ctx.font = '9px sans-serif'; ctx.fillText('total', cx, cy + 17);
+  // legend
+  let ly = 14; const lx = w * 0.62;
+  ctx.textAlign = 'left'; ctx.font = '11px sans-serif';
+  labels.forEach((lbl, i) => {
+    if (ly > h - 8) return;
+    ctx.fillStyle = colors[i]; ctx.fillRect(lx, ly - 8, 8, 8);
+    ctx.fillStyle = textColor();
+    const pct = total ? Math.round((values[i] / total) * 100) : 0;
+    ctx.fillText(lbl + ' (' + pct + '%)', lx + 12, ly);
+    ly += 16;
+  });
+}
+
+function drawHistogram(canvas, buckets, counts, opts) { drawBars(canvas, buckets, counts, Object.assign({ singleColor: cssVar('--blue') || '#2563eb' }, opts || {})); }
+
+function exportCanvasPNG(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const a = document.createElement('a');
+  a.download = canvasId + '.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+/* ---------- Aggregation helpers ---------- */
+function avg(arr) { const v = arr.filter(x => x !== null && x !== undefined && !isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+function median(arr) { const v = arr.filter(x => x !== null && x !== undefined && !isNaN(x)).slice().sort((a, b) => a - b); if (!v.length) return null; const mid = Math.floor(v.length / 2); return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2; }
+function groupBy(arr, keyFn) { const m = new Map(); arr.forEach(x => { const k = keyFn(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }); return m; }
+function topN(map, n, valueFn) { return Array.from(map.entries()).map(([k, v]) => ({ key: k, items: v, value: valueFn ? valueFn(v) : v.length })).sort((a, b) => b.value - a.value).slice(0, n); }
+
+/* ---------- KPI computation ---------- */
+function computeKPIs(data) {
+  const total = data.length;
+  const open = data.filter(t => t.isOpen).length;
+  const closed = data.filter(t => t.isClosed).length;
+  const pending = data.filter(t => t.isPending).length;
+  const overdue = data.filter(t => t.overdue).length;
+  const highPriority = data.filter(t => /high|critical|urgent/i.test(t.priority)).length;
+  const reopened = data.filter(t => t.reopened).length;
+  const avgRes = avg(data.map(t => t.resolutionHrs));
+  const today = startOfDay(new Date());
+  const todayTickets = data.filter(t => t.createdOn && startOfDay(t.createdOn).getTime() === today.getTime()).length;
+  const todayClosed = data.filter(t => t.resolvedOn && startOfDay(t.resolvedOn).getTime() === today.getTime()).length;
+  const dates = data.map(t => t.createdOn).filter(Boolean);
+  let avgPerDay = null;
+  if (dates.length) {
+    const minD = new Date(Math.min(...dates)), maxD = new Date(Math.max(...dates));
+    const span = Math.max(1, daysBetween(minD, maxD) + 1);
+    avgPerDay = total / span;
+  }
+  return {
+    total, open, closed, pending, overdue, highPriority, reopened, avgRes, todayTickets, todayClosed,
+    closedPct: total ? (closed / total) * 100 : 0, openPct: total ? (open / total) * 100 : 0,
+    overduePct: total ? (overdue / total) * 100 : 0, reopenedPct: total ? (reopened / total) * 100 : 0, avgPerDay
+  };
+}
+
+function kpiCard(icon, label, value, tone, foot) {
+  return '<div class="card kpi-card ' + tone + '"><div class="kpi-bar"></div><div class="kpi-icon">' + icon + '</div><div class="kpi-label">' + label + '</div><div class="kpi-value">' + value + '</div>' + (foot ? '<div class="kpi-foot">' + foot + '</div>' : '') + '</div>';
+}
+
+function renderKPI() {
+  const d = State.filtered;
+  const k = computeKPIs(d);
+  const cards = [
+    kpiCard('📋', 'Total Tickets', fmtNum(k.total), 'neutral'),
+    kpiCard('🟡', 'Open Tickets', fmtNum(k.open), k.open > k.total * 0.4 ? 'warn' : 'neutral', fmtPct(k.openPct) + ' of total'),
+    kpiCard('✅', 'Closed Tickets', fmtNum(k.closed), 'good', fmtPct(k.closedPct) + ' of total'),
+    kpiCard('⏳', 'Pending Tickets', fmtNum(k.pending), k.pending > 0 ? 'warn' : 'good'),
+    kpiCard('⏰', 'Overdue Tickets', fmtNum(k.overdue), k.overdue > 0 ? 'bad' : 'good', fmtPct(k.overduePct)),
+    kpiCard('🔺', 'High Priority', fmtNum(k.highPriority), k.highPriority > 0 ? 'warn' : 'good'),
+    kpiCard('🔁', 'Tickets Reopened', fmtNum(k.reopened), k.reopened > 0 ? 'bad' : 'good', fmtPct(k.reopenedPct)),
+    kpiCard('⏱', 'Avg Resolution Time', fmtHrs(k.avgRes), k.avgRes > 48 ? 'bad' : (k.avgRes > 24 ? 'warn' : 'good')),
+    kpiCard('📅', "Today's Tickets", fmtNum(k.todayTickets), 'neutral'),
+    kpiCard('✔️', "Today's Closed", fmtNum(k.todayClosed), 'good'),
+    kpiCard('📈', 'Tickets Closed %', fmtPct(k.closedPct), k.closedPct >= 80 ? 'good' : (k.closedPct >= 60 ? 'warn' : 'bad')),
+    kpiCard('📉', 'Open %', fmtPct(k.openPct), 'neutral'),
+    kpiCard('🚨', 'Overdue %', fmtPct(k.overduePct), k.overduePct > 10 ? 'bad' : 'good'),
+    kpiCard('♻️', 'Reopened %', fmtPct(k.reopenedPct), k.reopenedPct > 5 ? 'bad' : 'good'),
+    kpiCard('📊', 'Avg Tickets / Day', k.avgPerDay ? (Math.round(k.avgPerDay * 10) / 10) : '—', 'neutral')
+  ];
+  $('#kpiGrid').innerHTML = cards.join('');
+  const dates = d.map(t => t.createdOn).filter(Boolean);
+  if (dates.length) { const minD = new Date(Math.min(...dates)), maxD = new Date(Math.max(...dates)); $('#kpiRangeLabel').textContent = fmtDate(minD) + ' – ' + fmtDate(maxD) + ' · ' + fmtNum(d.length) + ' tickets'; }
+  else $('#kpiRangeLabel').textContent = '';
+
+  function rankList(map) {
+    const arr = Array.from(map.entries()).map(([k2, v]) => ({ name: k2, avgH: avg(v.map(t => t.resolutionHrs).filter(x=>x!==null)), n: v.length })).filter(x => x.avgH !== null && x.n >= 1);
+    arr.sort((a, b) => a.avgH - b.avgH);
+    return arr;
+  }
+  const byProp = rankList(groupBy(d, t => t.property));
+  const byStaff = rankList(groupBy(d.filter(t=>t.assignedTo!=='Unassigned'), t => t.assignedTo));
+  function renderRankBothEnds(arr, elId) {
+    const el = $(elId);
+    if (!arr.length) { el.innerHTML = '<div class="kpi-foot">No resolved data yet</div>'; return; }
+    const best = arr.slice(0, 3), worst = arr.slice(-3).reverse();
+    let html = '<div style="font-size:11px;color:var(--text-muted);font-weight:700;margin-bottom:4px;">FASTEST</div>';
+    best.forEach((x, i) => html += rankRow(i + 1, x.name, fmtHrs(x.avgH), x.n + ' tickets'));
+    html += '<div style="font-size:11px;color:var(--text-muted);font-weight:700;margin:8px 0 4px;">SLOWEST</div>';
+    worst.forEach((x, i) => html += rankRow(i + 1, x.name, fmtHrs(x.avgH), x.n + ' tickets', true));
+    el.innerHTML = html;
+  }
+  renderRankBothEnds(byProp, '#avgResPropertyList');
+  renderRankBothEnds(byStaff, '#avgResStaffList');
+}
+function rankRow(i, name, val, meta, bad) {
+  const cls = bad ? '' : (i === 1 ? 'top1' : i === 2 ? 'top2' : i === 3 ? 'top3' : '');
+  return '<div class="rank-row"><div class="rank-num ' + cls + '">' + i + '</div><div class="rank-name">' + escapeHtml(name) + '</div><div class="rank-meta">' + meta + '</div><div class="rank-val" style="color:' + (bad ? 'var(--red-text)' : 'var(--green-text)') + '">' + val + '</div></div>';
+}
+
+/* ---------- Today's Action Center ---------- */
+function renderActionCenter() {
+  const d = State.filtered;
+  const today = startOfDay(new Date());
+  const openToday = d.filter(t => t.createdOn && startOfDay(t.createdOn).getTime() === today.getTime()).length;
+  const overdueToday = d.filter(t => t.overdue).length;
+  const dueToday = d.filter(t => t.isOpen && t.dueDate && startOfDay(t.dueDate).getTime() === today.getTime()).length;
+  const highOpen = d.filter(t => t.isOpen && /high|critical|urgent/i.test(t.priority)).length;
+  const reopenedToday = d.filter(t => t.reopened && t.createdOn && startOfDay(t.createdOn).getTime() === today.getTime()).length;
+  const escalation = d.filter(t => t.isOpen && ((t.overdueDays >= 3) || t.reopenedCounter >= 2)).length;
+  const openSorted = d.filter(t => t.isOpen && t.createdOn).sort((a, b) => a.createdOn - b.createdOn);
+  const oldest = openSorted[0];
+  const newestSorted = d.filter(t => t.createdOn).sort((a, b) => b.createdOn - a.createdOn);
+  const newest = newestSorted[0];
+  $('#todayLabel').textContent = 'As of ' + new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  const cards = [
+    kpiCard('🆕', 'Open Today', fmtNum(openToday), 'neutral'),
+    kpiCard('⏰', 'Overdue Today', fmtNum(overdueToday), overdueToday > 0 ? 'bad' : 'good'),
+    kpiCard('📆', 'Due Today', fmtNum(dueToday), dueToday > 0 ? 'warn' : 'good'),
+    kpiCard('🔺', 'High Priority Open', fmtNum(highOpen), highOpen > 0 ? 'bad' : 'good'),
+    kpiCard('🔁', 'Reopened Today', fmtNum(reopenedToday), reopenedToday > 0 ? 'bad' : 'good'),
+    kpiCard('🚩', 'Need Escalation', fmtNum(escalation), escalation > 0 ? 'bad' : 'good', '3+ days overdue or reopened 2+'),
+    kpiCard('🕰', 'Oldest Open Ticket', oldest ? '#' + oldest.id : '—', 'warn', oldest ? fmtDate(oldest.createdOn) + ' · ' + oldest.property : ''),
+    kpiCard('🆕', 'Newest Ticket', newest ? '#' + newest.id : '—', 'neutral', newest ? fmtDate(newest.createdOn) + ' · ' + newest.property : '')
+  ];
+  $('#actionGrid').innerHTML = cards.join('');
+}
+
+/* ---------- Management Alerts ---------- */
+function renderAlerts() {
+  const d = State.filtered;
+  const alerts = [];
+  const highOpen = d.filter(t => t.isOpen && /high|critical|urgent/i.test(t.priority)).length;
+  if (highOpen >= 10) alerts.push({ level: 'red', text: highOpen + ' High Priority tickets currently open' });
+  else if (highOpen > 0) alerts.push({ level: 'warn', text: highOpen + ' High Priority ticket(s) open — monitor closely' });
+
+  const byProp = groupBy(d, t => t.property);
+  byProp.forEach((items, prop) => {
+    const ov = items.filter(t => t.overdue).length;
+    if (ov >= 5) alerts.push({ level: 'red', text: 'Property "' + prop + '" has ' + ov + ' overdue tickets' });
+  });
+
+  const byStaff = groupBy(d.filter(t => t.assignedTo !== 'Unassigned'), t => t.assignedTo);
+  byStaff.forEach((items, staff) => {
+    const pend = items.filter(t => t.isOpen).length;
+    if (pend >= 15) alerts.push({ level: 'red', text: 'Staff "' + staff + '" has ' + pend + ' pending tickets' });
+  });
+
+  // week over week by category
+  const today = startOfDay(new Date());
+  const wk1start = new Date(today - 7 * dayMs), wk2start = new Date(today - 14 * dayMs);
+  const byCat = groupBy(d, t => t.category);
+  byCat.forEach((items, cat) => {
+    const w1 = items.filter(t => t.createdOn && t.createdOn >= wk1start && t.createdOn < today).length;
+    const w2 = items.filter(t => t.createdOn && t.createdOn >= wk2start && t.createdOn < wk1start).length;
+    if (w2 >= 3 && w1 > w2) {
+      const pctInc = Math.round(((w1 - w2) / w2) * 100);
+      if (pctInc >= 40) alerts.push({ level: pctInc >= 80 ? 'red' : 'warn', text: cat + ' complaints ' + (pctInc >= 95 ? 'doubled (or more)' : 'increased ' + pctInc + '%') + ' week-over-week (' + w2 + ' → ' + w1 + ')' });
+    }
+  });
+
+  // resolution time trend
+  const resolvedRecent = d.filter(t => t.resolvedOn && t.resolutionHrs !== null);
+  const thisWeekRes = avg(resolvedRecent.filter(t => t.resolvedOn >= wk1start).map(t => t.resolutionHrs));
+  const lastWeekRes = avg(resolvedRecent.filter(t => t.resolvedOn >= wk2start && t.resolvedOn < wk1start).map(t => t.resolutionHrs));
+  if (thisWeekRes !== null && lastWeekRes !== null && lastWeekRes > 0) {
+    const chg = ((thisWeekRes - lastWeekRes) / lastWeekRes) * 100;
+    if (chg >= 20) alerts.push({ level: 'warn', text: 'Average resolution time increased ' + Math.round(chg) + '% this week (' + fmtHrs(lastWeekRes) + ' → ' + fmtHrs(thisWeekRes) + ')' });
+  }
+
+  const reopenedCount = d.filter(t => t.reopened).length;
+  if (reopenedCount >= 10) alerts.push({ level: 'red', text: reopenedCount + ' tickets have been reopened — indicates repeat failures' });
+
+  const grid = $('#alertsGrid');
+  if (!alerts.length) { grid.innerHTML = '<div class="no-alerts" style="grid-column:1/-1;">✅ No critical alerts — operations are within normal thresholds.</div>'; return; }
+  grid.innerHTML = alerts.slice(0, 12).map(a => '<div class="alert-card ' + (a.level === 'red' ? '' : a.level) + '"><span class="alert-icon">' + (a.level === 'red' ? '🚨' : '⚠️') + '</span><span>' + escapeHtml(a.text) + '</span></div>').join('');
+}
+
+/* ---------- Automatic Insights ---------- */
+function renderInsights() {
+  const d = State.filtered;
+  const insights = [];
+  const k = computeKPIs(d);
+  if (k.total > 0) insights.push(Math.round(k.closedPct) + '% of tickets are closed (' + fmtNum(k.closed) + ' of ' + fmtNum(k.total) + ').');
+
+  const byCat = groupBy(d, t => t.category);
+  const catCounts = Array.from(byCat.entries()).map(([c, v]) => ({ c, n: v.length })).sort((a, b) => b.n - a.n);
+  if (catCounts.length) insights.push('<b>' + escapeHtml(catCounts[0].c) + '</b> is the most recurring complaint category with ' + catCounts[0].n + ' tickets (' + Math.round(catCounts[0].n / k.total * 100) + '% of total).');
+
+  const byProp = groupBy(d, t => t.property);
+  const propCounts = Array.from(byProp.entries()).map(([p, v]) => ({ p, n: v.length })).sort((a, b) => b.n - a.n);
+  if (propCounts.length) insights.push('Property <b>' + escapeHtml(propCounts[0].p) + '</b> contributes ' + Math.round(propCounts[0].n / k.total * 100) + '% of all complaints (' + propCounts[0].n + ' tickets).');
+
+  const today = startOfDay(new Date());
+  const wk1start = new Date(today - 7 * dayMs), wk2start = new Date(today - 14 * dayMs);
+  byCat.forEach((items, cat) => {
+    const w1 = items.filter(t => t.createdOn && t.createdOn >= wk1start && t.createdOn < today).length;
+    const w2 = items.filter(t => t.createdOn && t.createdOn >= wk2start && t.createdOn < wk1start).length;
+    if (w2 >= 3 && w1 > w2 * 1.15) insights.push('<b>' + escapeHtml(cat) + '</b> complaints increased ' + Math.round(((w1 - w2) / w2) * 100) + '% this week versus last.');
+  });
+
+  const overdueByStaff = groupBy(d.filter(t => t.overdue && t.assignedTo !== 'Unassigned'), t => t.assignedTo);
+  const totalOverdue = d.filter(t => t.overdue).length;
+  if (totalOverdue > 0) {
+    const staffSorted = Array.from(overdueByStaff.entries()).map(([s, v]) => ({ s, n: v.length })).sort((a, b) => b.n - a.n);
+    const top3 = staffSorted.slice(0, 3);
+    const top3sum = top3.reduce((a, x) => a + x.n, 0);
+    if (top3.length && top3sum / totalOverdue >= 0.4) insights.push(top3.length + ' staff member(s) — ' + top3.map(x => escapeHtml(x.s)).join(', ') + ' — own ' + Math.round(top3sum / totalOverdue * 100) + '% of overdue tickets.');
+  }
+
+  const resolvedRecent = d.filter(t => t.resolvedOn && t.resolutionHrs !== null);
+  const thisWeekRes = avg(resolvedRecent.filter(t => t.resolvedOn >= wk1start).map(t => t.resolutionHrs));
+  const lastWeekRes = avg(resolvedRecent.filter(t => t.resolvedOn >= wk2start && t.resolvedOn < wk1start).map(t => t.resolutionHrs));
+  if (thisWeekRes !== null && lastWeekRes !== null && lastWeekRes > 0) {
+    const chg = ((lastWeekRes - thisWeekRes) / lastWeekRes) * 100;
+    if (Math.abs(chg) >= 5) insights.push('Average resolution time has ' + (chg > 0 ? 'improved' : 'worsened') + ' by ' + Math.abs(Math.round(chg)) + '% versus last week.');
+  }
+
+  const reopenedItems = d.filter(t => t.reopened);
+  if (reopenedItems.length) {
+    const byReoCat = groupBy(reopenedItems, t => t.category);
+    const top = Array.from(byReoCat.entries()).sort((a, b) => b[1].length - a[1].length)[0];
+    if (top) insights.push('Reopened tickets are concentrated in <b>' + escapeHtml(top[0]) + '</b> (' + top[1].length + ' of ' + reopenedItems.length + ' reopened tickets).');
+  }
+
+  if (k.overduePct > 0) insights.push(fmtPct(k.overduePct) + ' of tickets are currently overdue against their due date.');
+
+  $('#insightsGrid').innerHTML = insights.length ? insights.map(i => '<div class="insight-card">💡 ' + i + '</div>').join('') : '<div class="insight-card">Not enough data yet to generate insights.</div>';
+}
+
+/* ---------- Status Dashboard ---------- */
+function renderStatusDashboard() {
+  const d = State.filtered;
+  const open = d.filter(t => t.isOpen).length, closed = d.filter(t => t.isClosed).length;
+  drawDonut($('#openClosedChart'), ['Open', 'Closed'], [open, closed], { colors: [cssVar('--yellow') || '#d97706', cssVar('--green') || '#16a34a'] });
+
+  const byStatus = groupBy(d, t => t.status);
+  const statusArr = Array.from(byStatus.entries()).sort((a, b) => b[1].length - a[1].length);
+  drawBars($('#statusDistChart'), statusArr.map(x => x[0]), statusArr.map(x => x[1].length));
+
+  // daily trend last 30 days
+  const today = startOfDay(new Date());
+  const days = []; for (let i = 29; i >= 0; i--) days.push(new Date(today - i * dayMs));
+  const dailyCounts = days.map(dt => d.filter(t => t.createdOn && startOfDay(t.createdOn).getTime() === dt.getTime()).length);
+  drawMultiLine($('#dailyTrendChart'), days.map(dt => dt.getDate() + '/' + (dt.getMonth() + 1)), [{ name: 'Tickets', data: dailyCounts, color: cssVar('--blue') || '#2563eb' }], { fill: true });
+
+  // weekly trend last 12 weeks
+  const weeks = []; for (let i = 11; i >= 0; i--) weeks.push(new Date(today - i * 7 * dayMs));
+  const weeklyCounts = weeks.map(wStart => { const wEnd = new Date(wStart.getTime() + 7 * dayMs); return d.filter(t => t.createdOn && t.createdOn >= wStart && t.createdOn < wEnd).length; });
+  drawMultiLine($('#weeklyTrendChart'), weeks.map(w => fmtDate(w).slice(0, 6)), [{ name: 'Tickets', data: weeklyCounts, color: cssVar('--purple') || '#7c3aed' }], { fill: true });
+
+  // monthly trend last 12 months
+  const months = []; const now = new Date(); for (let i = 11; i >= 0; i--) months.push(new Date(now.getFullYear(), now.getMonth() - i, 1));
+  const monthlyCounts = months.map(m => d.filter(t => t.createdOn && t.createdOn.getFullYear() === m.getFullYear() && t.createdOn.getMonth() === m.getMonth()).length);
+  drawBars($('#monthlyTrendChart'), months.map(m => m.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' })), monthlyCounts, { singleColor: cssVar('--teal') || '#0d9488' });
+
+  // created vs resolved (last 30 days)
+  const resolvedDaily = days.map(dt => d.filter(t => t.resolvedOn && startOfDay(t.resolvedOn).getTime() === dt.getTime()).length);
+  drawMultiLine($('#createdResolvedChart'), days.map(dt => dt.getDate() + '/' + (dt.getMonth() + 1)), [
+    { name: 'Created', data: dailyCounts, color: cssVar('--blue') || '#2563eb' },
+    { name: 'Resolved', data: resolvedDaily, color: cssVar('--green') || '#16a34a' }
+  ]);
+
+  // running backlog: cumulative created - cumulative resolved, over last 60 days
+  const days60 = []; for (let i = 59; i >= 0; i--) days60.push(new Date(today - i * dayMs));
+  let backlog = 0;
+  const firstDay = days60[0];
+  const priorCreated = d.filter(t => t.createdOn && t.createdOn < firstDay).length;
+  const priorResolved = d.filter(t => t.resolvedOn && t.resolvedOn < firstDay).length;
+  backlog = priorCreated - priorResolved;
+  const backlogSeries = days60.map(dt => {
+    const c = d.filter(t => t.createdOn && startOfDay(t.createdOn).getTime() === dt.getTime()).length;
+    const r = d.filter(t => t.resolvedOn && startOfDay(t.resolvedOn).getTime() === dt.getTime()).length;
+    backlog += c - r; return Math.max(0, backlog);
+  });
+  drawMultiLine($('#backlogChart'), days60.map((dt, i) => i % 5 === 0 ? (dt.getDate() + '/' + (dt.getMonth() + 1)) : ''), [{ name: 'Open Backlog', data: backlogSeries, color: cssVar('--red') || '#dc2626' }], { fill: true, height: 160 });
+}
+
+/* ---------- SLA Dashboard ---------- */
+function renderSLA() {
+  const d = State.filtered;
+  const withDue = d.filter(t => t.dueDate);
+  const breached = withDue.filter(t => t.isClosed ? (t.resolvedOn && t.resolvedOn > t.dueDate) : (t.overdue));
+  const withinSLA = withDue.length - breached.length;
+  const resHrs = d.map(t => t.resolutionHrs).filter(x => x !== null && x !== undefined);
+  const avgRes = avg(resHrs), medRes = median(resHrs);
+  const fastest = resHrs.length ? Math.min(...resHrs) : null;
+  const slowest = resHrs.length ? Math.max(...resHrs) : null;
+  const slaPct = withDue.length ? (withinSLA / withDue.length) * 100 : null;
+  $('#slaGrid').innerHTML = [
+    kpiCard('✅', 'Within SLA', fmtNum(withinSLA), 'good', slaPct !== null ? fmtPct(slaPct) : ''),
+    kpiCard('❌', 'SLA Breached', fmtNum(breached.length), breached.length > 0 ? 'bad' : 'good'),
+    kpiCard('⏱', 'Avg Resolution Time', fmtHrs(avgRes), 'neutral'),
+    kpiCard('📐', 'Median Resolution Time', fmtHrs(medRes), 'neutral'),
+    kpiCard('⚡', 'Fastest Resolution', fmtHrs(fastest), 'good'),
+    kpiCard('🐢', 'Slowest Resolution', fmtHrs(slowest), 'bad')
+  ].join('');
+  if (resHrs.length) {
+    const max = Math.max(...resHrs);
+    const bucketSize = max <= 24 ? 2 : max <= 96 ? 8 : 24;
+    const bucketCount = Math.min(12, Math.ceil(max / bucketSize) || 1);
+    const buckets = []; const counts = new Array(bucketCount).fill(0);
+    for (let i = 0; i < bucketCount; i++) buckets.push(Math.round(i * bucketSize) + '-' + Math.round((i + 1) * bucketSize) + 'h');
+    resHrs.forEach(v => { const idx = Math.min(bucketCount - 1, Math.floor(v / bucketSize)); counts[idx]++; });
+    drawHistogram($('#slaHistChart'), buckets, counts);
+  } else drawHistogram($('#slaHistChart'), [], []);
+}
+
+/* ---------- Overdue Dashboard ---------- */
+function renderOverdue() {
+  const d = State.filtered.filter(t => t.overdue).sort((a, b) => (b.overdueDays - a.overdueDays) || ((a.createdOn||0) - (b.createdOn||0)));
+  const tbody = $('#overdueTable tbody');
+  if (!d.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:20px;">No overdue tickets 🎉</td></tr>'; return; }
+  tbody.innerHTML = d.map(t => {
+    const cls = t.overdueDays > 3 ? 'row-red' : 'row-yellow';
+    return '<tr class="' + cls + '"><td>' + escapeHtml(t.id) + '</td><td>' + fmtDate(t.createdOn) + '</td><td>' + escapeHtml(t.property) + '</td><td>' + escapeHtml(t.category) + '</td><td>' + priorityBadge(t.priority) + '</td><td>' + escapeHtml(t.assignedTo) + '</td><td>' + fmtDate(t.dueDate) + '</td><td><b>' + t.overdueDays + 'd</b></td><td class="ellipsis" title="' + escapeHtml(t.description) + '">' + escapeHtml(t.description) + '</td></tr>';
+  }).join('');
+}
+function priorityBadge(p) {
+  const cls = /high|critical|urgent/i.test(p) ? 'red' : /medium/i.test(p) ? 'yellow' : /low/i.test(p) ? 'green' : 'gray';
+  return '<span class="badge ' + cls + '">' + escapeHtml(p) + '</span>';
+}
+function statusBadge(s) {
+  const cls = CLOSED_RX.test(s) ? 'green' : PENDING_RX.test(s) ? 'blue' : 'yellow';
+  return '<span class="badge ' + cls + '">' + escapeHtml(s) + '</span>';
+}
+
+/* ---------- Staff Performance ---------- */
+function computeStaffStats(d) {
+  const byStaff = groupBy(d.filter(t => t.assignedTo && t.assignedTo !== 'Unassigned'), t => t.assignedTo);
+  return Array.from(byStaff.entries()).map(([name, items]) => {
+    const assigned = items.length, closed = items.filter(t => t.isClosed).length, open = items.filter(t => t.isOpen).length;
+    const overdue = items.filter(t => t.overdue).length, reopened = items.filter(t => t.reopened).length;
+    const avgRes = avg(items.map(t => t.resolutionHrs));
+    const withDue = items.filter(t => t.dueDate);
+    const breached = withDue.filter(t => t.isClosed ? (t.resolvedOn && t.resolvedOn > t.dueDate) : t.overdue).length;
+    const slaPct = withDue.length ? ((withDue.length - breached) / withDue.length) * 100 : null;
+    return { name, items, assigned, closed, open, overdue, reopened, avgRes, closurePct: assigned ? (closed / assigned) * 100 : 0, slaPct };
+  });
+}
+function renderStaff() {
+  const d = State.filtered;
+  const stats = computeStaffStats(d).sort((a, b) => b.assigned - a.assigned);
+  const tbody = $('#staffTable tbody');
+  tbody.innerHTML = stats.map(s => '<tr><td><a class="link-name" data-staff="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</a></td><td>' + s.assigned + '</td><td>' + s.closed + '</td><td>' + s.open + '</td><td>' + (s.overdue > 0 ? '<b style="color:var(--red-text)">' + s.overdue + '</b>' : '0') + '</td><td>' + fmtHrs(s.avgRes) + '</td><td>' + s.reopened + '</td><td>' + fmtPct(s.closurePct) + '</td><td>' + (s.slaPct !== null ? fmtPct(s.slaPct) : '—') + '</td></tr>').join('') || '<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--text-muted);">No assigned tickets</td></tr>';
+
+  const eligible = stats.filter(s => s.assigned >= 2);
+  const best = eligible.slice().sort((a, b) => b.closurePct - a.closurePct || (a.avgRes||9999) - (b.avgRes||9999)).slice(0, 5);
+  const worst = eligible.slice().sort((a, b) => b.overdue - a.overdue || (b.avgRes||0) - (a.avgRes||0)).slice(0, 5);
+  $('#bestStaffList').innerHTML = best.length ? best.map((s, i) => rankRow(i + 1, s.name, fmtPct(s.closurePct), s.assigned + ' assigned')).join('') : '<div class="kpi-foot">No data</div>';
+  $('#worstStaffList').innerHTML = worst.length ? worst.map((s, i) => rankRow(i + 1, s.name, s.overdue + ' overdue', s.assigned + ' assigned', true)).join('') : '<div class="kpi-foot">No data</div>';
+}
+function openStaffModal(name) {
+  const stats = computeStaffStats(State.filtered).find(s => s.name === name);
+  if (!stats) return;
+  $('#staffModalTitle').textContent = name + ' — Ticket Drill-Down';
+  const rows = stats.items.slice().sort((a, b) => (b.createdOn||0) - (a.createdOn||0));
+  $('#staffModalBody').innerHTML =
+    '<div class="grid grid-4" style="margin-bottom:14px;">' +
+      kpiCard('📋', 'Assigned', stats.assigned, 'neutral') + kpiCard('✅', 'Closed', stats.closed, 'good') +
+      kpiCard('⏰', 'Overdue', stats.overdue, stats.overdue ? 'bad' : 'good') + kpiCard('⏱', 'Avg Res', fmtHrs(stats.avgRes), 'neutral') +
+    '</div>' +
+    '<div class="table-scroll"><table><thead><tr><th>ID</th><th>Created</th><th>Property</th><th>Category</th><th>Priority</th><th>Status</th><th>Overdue</th><th>Description</th></tr></thead><tbody>' +
+    rows.map(t => '<tr><td>' + escapeHtml(t.id) + '</td><td>' + fmtDate(t.createdOn) + '</td><td>' + escapeHtml(t.property) + '</td><td>' + escapeHtml(t.category) + '</td><td>' + priorityBadge(t.priority) + '</td><td>' + statusBadge(t.status) + '</td><td>' + (t.overdue ? '<span class="badge red">Yes</span>' : '<span class="badge green">No</span>') + '</td><td class="ellipsis" title="' + escapeHtml(t.description) + '">' + escapeHtml(t.description) + '</td></tr>').join('') +
+    '</tbody></table></div>';
+  $('#staffModal').classList.add('open');
+}
+
+/* ---------- Property Performance ---------- */
+function computePropertyStats(d) {
+  const byProp = groupBy(d, t => t.property);
+  return Array.from(byProp.entries()).map(([name, items]) => ({
+    name, items, total: items.length, open: items.filter(t => t.isOpen).length, closed: items.filter(t => t.isClosed).length,
+    overdue: items.filter(t => t.overdue).length, avgRes: avg(items.map(t => t.resolutionHrs)), reopened: items.filter(t => t.reopened).length,
+    highPriority: items.filter(t => /high|critical|urgent/i.test(t.priority)).length
+  }));
+}
+function renderProperty() {
+  const d = State.filtered;
+  const stats = computePropertyStats(d).sort((a, b) => b.total - a.total);
+  drawBars($('#propertyBarChart'), stats.slice(0, 12).map(s => s.name), stats.slice(0, 12).map(s => s.total), { colors: stats.map((s,i)=>PALETTE[i%PALETTE.length]) });
+
+  const tbody = $('#propertyTable tbody');
+  tbody.innerHTML = stats.map(s => '<tr><td><b>' + escapeHtml(s.name) + '</b></td><td>' + s.total + '</td><td>' + s.open + '</td><td>' + s.closed + '</td><td>' + (s.overdue > 0 ? '<b style="color:var(--red-text)">' + s.overdue + '</b>' : '0') + '</td><td>' + fmtHrs(s.avgRes) + '</td><td>' + s.reopened + '</td><td>' + s.highPriority + '</td></tr>').join('') || '<tr><td colspan="8" style="text-align:center;padding:20px;">No data</td></tr>';
+
+  // heatmap property x category
+  const topProps = stats.slice(0, 10).map(s => s.name);
+  const catCounts = groupBy(d, t => t.category);
+  const topCats = Array.from(catCounts.entries()).sort((a, b) => b[1].length - a[1].length).slice(0, 8).map(x => x[0]);
+  let maxCell = 1;
+  const matrix = topProps.map(p => topCats.map(c => { const n = d.filter(t => t.property === p && t.category === c).length; if (n > maxCell) maxCell = n; return n; }));
+  let html = '<div class="heatgrid" style="grid-template-columns:120px repeat(' + topCats.length + ', 1fr);">';
+  html += '<div></div>' + topCats.map(c => '<div class="heat-rowlabel" style="justify-content:center;">' + escapeHtml(c.length>12?c.slice(0,11)+'…':c) + '</div>').join('');
+  topProps.forEach((p, ri) => {
+    html += '<div class="heat-rowlabel">' + escapeHtml(p) + '</div>';
+    topCats.forEach((c, ci) => {
+      const v = matrix[ri][ci]; const intensity = v / maxCell;
+      const bg = 'rgba(220,38,38,' + (0.08 + intensity * 0.75).toFixed(2) + ')';
+      html += '<div class="heatcell" style="background:' + bg + ';color:' + (intensity > 0.5 ? '#fff' : 'var(--text)') + '">' + (v || '') + '</div>';
+    });
+  });
+  html += '</div>';
+  $('#propertyHeatmap').innerHTML = html;
+}
+
+/* ---------- Category Analysis ---------- */
+function renderCategory() {
+  const d = State.filtered;
+  const byCat = groupBy(d, t => t.category);
+  const catArr = Array.from(byCat.entries()).map(([c, v]) => ({ c, n: v.length })).sort((a, b) => b.n - a.n);
+  drawDonut($('#categoryPieChart'), catArr.slice(0, 8).map(x => x.c), catArr.slice(0, 8).map(x => x.n));
+
+  const bySub = groupBy(d, t => t.subCategory + ' (' + t.category + ')');
+  const subArr = Array.from(bySub.entries()).map(([s, v]) => ({ s, n: v.length })).sort((a, b) => b.n - a.n).slice(0, 10);
+  drawBars($('#top10Chart'), subArr.map(x => x.s), subArr.map(x => x.n), { singleColor: cssVar('--purple') || '#7c3aed' });
+
+  // treemap
+  const total = d.length || 1;
+  const tm = $('#categoryTreemap'); tm.innerHTML = '';
+  catArr.slice(0, 10).forEach((x, i) => {
+    const pct = x.n / total;
+    const el = document.createElement('div');
+    el.className = 'tm-item';
+    el.style.background = PALETTE[i % PALETTE.length];
+    el.style.flex = Math.max(pct * 100, 6) + ' 1 ' + Math.max(pct * 300, 80) + 'px';
+    el.innerHTML = escapeHtml(x.c) + '<div class="tm-val">' + x.n + ' tickets (' + Math.round(pct * 100) + '%)</div>';
+    tm.appendChild(el);
+  });
+
+  // trend by top 5 categories, weekly, last 10 weeks
+  const today = startOfDay(new Date());
+  const weeks = []; for (let i = 9; i >= 0; i--) weeks.push(new Date(today - i * 7 * dayMs));
+  const top5 = catArr.slice(0, 5).map(x => x.c);
+  const series = top5.map((cat, i) => ({
+    name: cat, color: PALETTE[i % PALETTE.length],
+    data: weeks.map(wStart => { const wEnd = new Date(wStart.getTime() + 7 * dayMs); return d.filter(t => t.category === cat && t.createdOn && t.createdOn >= wStart && t.createdOn < wEnd).length; })
+  }));
+  drawMultiLine($('#categoryTrendChart'), weeks.map(w => fmtDate(w).slice(0, 6)), series);
+}
+
+/* ---------- Priority Dashboard ---------- */
+function renderPriority() {
+  const d = State.filtered;
+  const byPr = groupBy(d, t => t.priority);
+  const cards = [];
+  const order = Array.from(byPr.keys()).sort((a, b) => {
+    const rank = p => /high|critical|urgent/i.test(p) ? 0 : /medium/i.test(p) ? 1 : /low/i.test(p) ? 2 : 3;
+    return rank(a) - rank(b);
+  });
+  order.forEach(p => {
+    const items = byPr.get(p);
+    const open = items.filter(t => t.isOpen).length, closed = items.filter(t => t.isClosed).length, overdue = items.filter(t => t.overdue).length;
+    const tone = /high|critical|urgent/i.test(p) ? 'bad' : /medium/i.test(p) ? 'warn' : 'good';
+    cards.push(kpiCard('🔺', p + ' — Total', items.length, tone, 'Open ' + open + ' · Closed ' + closed + ' · Overdue ' + overdue));
+  });
+  $('#priorityGrid').innerHTML = cards.join('');
+  const resByPriority = order.map(p => avg(byPr.get(p).map(t => t.resolutionHrs)) || 0);
+  drawBars($('#priorityResChart'), order, resByPriority, { colors: order.map(p => /high|critical|urgent/i.test(p) ? (cssVar('--red')||'#dc2626') : /medium/i.test(p) ? (cssVar('--yellow')||'#d97706') : (cssVar('--green')||'#16a34a')) });
+}
+
+/* ---------- Reopened Tickets ---------- */
+function renderReopened() {
+  const d = State.filtered.filter(t => t.reopened).sort((a, b) => b.reopenedCounter - a.reopenedCounter);
+  const tbody = $('#reopenedTable tbody');
+  tbody.innerHTML = d.map(t => '<tr class="' + (t.reopenedCounter >= 2 ? 'row-red' : '') + '"><td>' + escapeHtml(t.id) + '</td><td>' + escapeHtml(t.property) + '</td><td>' + escapeHtml(t.category) + '</td><td>' + escapeHtml(t.assignedTo) + '</td><td><b>' + t.reopenedCounter + '</b></td><td>' + fmtHrs(t.resolutionHrs) + '</td><td class="ellipsis" title="' + escapeHtml(t.description) + '">' + escapeHtml(t.description) + '</td></tr>').join('') || '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-muted);">No reopened tickets 🎉</td></tr>';
+}
+
+/* ---------- Student Experience ---------- */
+function renderStudent() {
+  const d = State.filtered;
+  const byResident = groupBy(d, t => t.resident + '|' + t.residentEmail);
+  const residents = Array.from(byResident.entries()).map(([k, v]) => ({ name: v[0].resident, n: v.length })).sort((a, b) => b.n - a.n).slice(0, 8);
+  $('#topResidentsList').innerHTML = residents.length ? residents.map((r, i) => rankRow(i + 1, r.name, r.n + ' tickets', '')).join('') : '<div class="kpi-foot">No data</div>';
+
+  const byRoom = groupBy(d.filter(t => t.room), t => t.property + ' · ' + t.room);
+  const rooms = Array.from(byRoom.entries()).map(([k, v]) => ({ name: k, n: v.length })).sort((a, b) => b.n - a.n).slice(0, 8);
+  $('#topRoomsList').innerHTML = rooms.length ? rooms.map((r, i) => rankRow(i + 1, r.name, r.n + ' tickets', '')).join('') : '<div class="kpi-foot">No data</div>';
+
+  const byProp = groupBy(d, t => t.property);
+  const props = Array.from(byProp.entries()).map(([k, v]) => ({ name: k, n: v.length })).sort((a, b) => b.n - a.n).slice(0, 8);
+  $('#topPropertiesList').innerHTML = props.length ? props.map((r, i) => rankRow(i + 1, r.name, r.n + ' tickets', '')).join('') : '<div class="kpi-foot">No data</div>';
+}
+
+/* ---------- Aging Analysis ---------- */
+const AGE_BUCKETS = [{ label: '0-1 Days', min: 0, max: 1 }, { label: '2-3 Days', min: 2, max: 3 }, { label: '4-7 Days', min: 4, max: 7 }, { label: '8-15 Days', min: 8, max: 15 }, { label: '15+ Days', min: 16, max: Infinity }];
+function bucketAge(days) { for (const b of AGE_BUCKETS) if (days >= b.min && days <= b.max) return b.label; return AGE_BUCKETS[AGE_BUCKETS.length - 1].label; }
+function renderAging() {
+  const d = State.filtered;
+  const today = startOfDay(new Date());
+  const openItems = d.filter(t => t.isOpen && t.createdOn);
+  const openCounts = AGE_BUCKETS.map(b => 0);
+  openItems.forEach(t => { const days = daysBetween(t.createdOn, today); const idx = AGE_BUCKETS.findIndex(b => days >= b.min && days <= b.max); openCounts[idx === -1 ? AGE_BUCKETS.length - 1 : idx]++; });
+  drawBars($('#agingOpenChart'), AGE_BUCKETS.map(b => b.label), openCounts, { colors: ['#16a34a', '#65a30d', '#d97706', '#ea580c', '#dc2626'] });
+
+  const overdueItems = d.filter(t => t.overdue);
+  const overdueCounts = AGE_BUCKETS.map(b => 0);
+  overdueItems.forEach(t => { const days = t.overdueDays || 0; const idx = AGE_BUCKETS.findIndex(b => days >= b.min && days <= b.max); overdueCounts[idx === -1 ? AGE_BUCKETS.length - 1 : idx]++; });
+  drawBars($('#agingOverdueChart'), AGE_BUCKETS.map(b => b.label), overdueCounts, { colors: ['#16a34a', '#65a30d', '#d97706', '#ea580c', '#dc2626'] });
+}
+
+/* ---------- Root Cause Analysis ---------- */
+const STOPWORDS = new Set('the a an is are was were been be being to of in on for and or but with at by from up about into over after before between out against during without under again further this that these those i you he she it we they my your his her its our their not no yes has have had do does did will would should could can may might must been also its it\'s im ive been not been already since since than then there here very just still more most much many please kindly issue issues problem problems working work not working since last few months days weeks'.split(' '));
+function renderRootCause() {
+  const d = State.filtered;
+  const bySub = groupBy(d, t => t.subCategory);
+  const subs = Array.from(bySub.entries()).map(([s, v]) => ({ s, n: v.length })).sort((a, b) => b.n - a.n).slice(0, 8);
+  $('#commonSubcatList').innerHTML = subs.length ? subs.map((x, i) => rankRow(i + 1, x.s, x.n + ' tickets', '')).join('') : '<div class="kpi-foot">No data</div>';
+
+  const today = startOfDay(new Date());
+  const byIssueType = groupBy(d.filter(t => t.isOpen && t.createdOn), t => t.category + ' / ' + t.subCategory);
+  const longest = Array.from(byIssueType.entries()).map(([k, v]) => ({ k, avgAge: avg(v.map(t => daysBetween(t.createdOn, today))), n: v.length })).filter(x=>x.avgAge!==null).sort((a, b) => b.avgAge - a.avgAge).slice(0, 8);
+  $('#longestPendingList').innerHTML = longest.length ? longest.map((x, i) => rankRow(i + 1, x.k, Math.round(x.avgAge) + 'd avg', x.n + ' open', x.avgAge > 7)).join('') : '<div class="kpi-foot">No open tickets</div>';
+
+  const freq = new Map();
+  d.forEach(t => {
+    if (!t.description) return;
+    t.description.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).forEach(w => {
+      if (w.length < 4 || STOPWORDS.has(w)) return;
+      freq.set(w, (freq.get(w) || 0) + 1);
+    });
+  });
+  const top = Array.from(freq.entries()).sort((a, b) => b[1] - a[1]).slice(0, 30);
+  const maxF = top.length ? top[0][1] : 1;
+  $('#keywordCloud').innerHTML = top.length ? top.map(([w, n]) => {
+    const size = 11 + Math.round((n / maxF) * 14);
+    const colorIdx = Math.min(4, Math.floor((n / maxF) * 5));
+    const colors = ['var(--text-muted)', 'var(--blue-text)', 'var(--teal)', 'var(--yellow-text)', 'var(--red-text)'];
+    return '<span class="wc-word" style="font-size:' + size + 'px;color:' + colors[colorIdx] + ';">' + escapeHtml(w) + ' <span style="opacity:.6;font-size:10px;">' + n + '</span></span>';
+  }).join('') : '<div class="kpi-foot">No descriptions to analyze</div>';
+}
+
+/* ---------- Leaderboard ---------- */
+function renderLeaderboard() {
+  const d = State.filtered;
+  const staff = computeStaffStats(d).filter(s => s.assigned >= 2);
+  const fastest = staff.filter(s => s.avgRes !== null).slice().sort((a, b) => a.avgRes - b.avgRes).slice(0, 10);
+  $('#lbFastest').innerHTML = fastest.length ? fastest.map((s, i) => rankRow(i + 1, s.name, fmtHrs(s.avgRes), s.assigned + ' tickets')).join('') : '<div class="kpi-foot">No data</div>';
+
+  const closure = staff.slice().sort((a, b) => b.closurePct - a.closurePct).slice(0, 10);
+  $('#lbClosure').innerHTML = closure.length ? closure.map((s, i) => rankRow(i + 1, s.name, fmtPct(s.closurePct), s.assigned + ' tickets')).join('') : '<div class="kpi-foot">No data</div>';
+
+  const overdue = staff.filter(s => s.assigned >= 3).map(s => ({ ...s, overduePct: (s.overdue / s.assigned) * 100 })).sort((a, b) => a.overduePct - b.overduePct).slice(0, 10);
+  $('#lbOverdue').innerHTML = overdue.length ? overdue.map((s, i) => rankRow(i + 1, s.name, fmtPct(s.overduePct), s.assigned + ' tickets')).join('') : '<div class="kpi-foot">No data</div>';
+
+  const props = computePropertyStats(d).filter(p => p.total >= 2);
+  const topProp = props.slice().sort((a, b) => (b.closed/b.total) - (a.closed/a.total) || a.overdue - b.overdue).slice(0, 5);
+  $('#lbTopProperty').innerHTML = topProp.length ? topProp.map((p, i) => rankRow(i + 1, p.name, fmtPct(p.total?(p.closed/p.total)*100:0), p.total + ' tickets')).join('') : '<div class="kpi-foot">No data</div>';
+  const worstProp = props.slice().sort((a, b) => b.overdue - a.overdue || b.total - a.total).slice(0, 5);
+  $('#lbWorstProperty').innerHTML = worstProp.length ? worstProp.map((p, i) => rankRow(i + 1, p.name, p.overdue + ' overdue', p.total + ' tickets', true)).join('') : '<div class="kpi-foot">No data</div>';
+
+  const today = startOfDay(new Date());
+  const wk1start = new Date(today - 7 * dayMs), wk2start = new Date(today - 14 * dayMs);
+  const improved = staff.map(s => {
+    const w1 = avg(s.items.filter(t => t.resolvedOn && t.resolvedOn >= wk1start).map(t => t.resolutionHrs));
+    const w2 = avg(s.items.filter(t => t.resolvedOn && t.resolvedOn >= wk2start && t.resolvedOn < wk1start).map(t => t.resolutionHrs));
+    if (w1 === null || w2 === null || !w2) return null;
+    return { name: s.name, chg: ((w2 - w1) / w2) * 100, w1, w2 };
+  }).filter(Boolean).sort((a, b) => b.chg - a.chg).slice(0, 10);
+  $('#lbImproved').innerHTML = improved.length ? improved.map((s, i) => rankRow(i + 1, s.name, (s.chg >= 0 ? '+' : '') + Math.round(s.chg) + '%', fmtHrs(s.w2) + ' → ' + fmtHrs(s.w1))).join('') : '<div class="kpi-foot">Not enough weekly data</div>';
+}
+
+/* ---------- Drill-down Table ---------- */
+function renderDrilldown() {
+  const key = State.sort.key, dir = State.sort.dir;
+  const rows = State.filtered.slice().sort((a, b) => {
+    let va = a[key], vb = b[key];
+    if (va instanceof Date || vb instanceof Date) { va = va ? va.getTime() : -Infinity; vb = vb ? vb.getTime() : -Infinity; }
+    if (typeof va === 'string') va = va.toLowerCase();
+    if (typeof vb === 'string') vb = vb.toLowerCase();
+    if (va === null || va === undefined) va = dir === 'asc' ? Infinity : -Infinity;
+    if (vb === null || vb === undefined) vb = dir === 'asc' ? Infinity : -Infinity;
+    if (va < vb) return dir === 'asc' ? -1 : 1;
+    if (va > vb) return dir === 'asc' ? 1 : -1;
+    return 0;
+  });
+  const shown = rows.slice(0, State.tableLimit);
+  const tbody = $('#drilldownTable tbody');
+  tbody.innerHTML = shown.map(t => '<tr class="' + (t.overdue ? 'row-red' : '') + '"><td>' + escapeHtml(t.id) + '</td><td>' + fmtDate(t.createdOn) + '</td><td>' + escapeHtml(t.property) + '</td><td>' + escapeHtml(t.room) + '</td><td>' + escapeHtml(t.resident) + '</td><td>' + escapeHtml(t.category) + '</td><td>' + escapeHtml(t.subCategory) + '</td><td>' + priorityBadge(t.priority) + '</td><td>' + statusBadge(t.status) + '</td><td>' + escapeHtml(t.assignedTo) + '</td><td>' + fmtDate(t.dueDate) + '</td><td>' + fmtHrs(t.resolutionHrs) + '</td><td>' + (t.overdue ? '<span class="badge red">Yes</span>' : '<span class="badge green">No</span>') + '</td><td>' + (t.reopened ? '<span class="badge yellow">Yes (' + t.reopenedCounter + ')</span>' : '<span class="badge gray">No</span>') + '</td><td class="ellipsis" title="' + escapeHtml(t.description) + '">' + escapeHtml(t.description) + '</td></tr>').join('') || '<tr><td colspan="15" style="text-align:center;padding:24px;color:var(--text-muted);">No tickets match the current filters</td></tr>';
+  $$('#drilldownTable th').forEach(th => { th.classList.toggle('sorted', th.dataset.key === key); th.classList.toggle('asc', th.dataset.key === key && dir === 'asc'); });
+  $('#loadMoreBtn').style.display = rows.length > State.tableLimit ? 'inline-flex' : 'none';
+}
+function csvEscape(v) { const s = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function exportFilteredCSV() {
+  const cols = ['id', 'createdOn', 'raisedBy', 'role', 'property', 'room', 'resident', 'residentEmail', 'status', 'category', 'subCategory', 'priority', 'assignedOn', 'assignedTo', 'dueDate', 'overdue', 'reopened', 'reopenedCounter', 'resolutionHrs', 'resolvedOn', 'description'];
+  const header = ['Request ID', 'Created On', 'Raised By', 'Role', 'Property Name', 'Room Name', 'Resident Name', 'Resident Email', 'Status', 'Category', 'Sub-Category', 'Priority', 'Assigned On', 'Assigned To', 'Due Date', 'Overdue', 'Reopened', 'Reopened Counter', 'Resolution Time (hrs)', 'Resolved On', 'Description'];
+  const lines = [header.map(csvEscape).join(',')];
+  State.filtered.forEach(t => {
+    lines.push(cols.map(c => { let v = t[c]; if (v instanceof Date) v = fmtDate(v); if (v === true) v = 'Yes'; if (v === false) v = 'No'; return csvEscape(v); }).join(','));
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'hostel_tickets_filtered_' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ---------- Master render ---------- */
+function renderAll() {
+  applyFilters();
+  $('#filterCountPill').textContent = fmtNum(State.filtered.length) + ' of ' + fmtNum(State.data.length) + ' tickets shown';
+  renderKPI(); renderActionCenter(); renderAlerts(); renderInsights();
+  renderStatusDashboard(); renderSLA(); renderOverdue();
+  renderStaff(); renderProperty(); renderCategory(); renderPriority();
+  renderReopened(); renderStudent(); renderAging(); renderRootCause(); renderLeaderboard();
+  renderDrilldown();
+}
+
+/* ---------- Multi-select filter widgets ---------- */
+function buildFilterWidgets() {
+  const container = $('#filterSlots');
+  container.innerHTML = '';
+  FILTER_DIMENSIONS.forEach(dim => {
+    const wrap = document.createElement('div');
+    wrap.className = 'ms-filter';
+    wrap.innerHTML = '<button class="ms-btn" type="button"><span class="lbl">' + dim.label + '</span><span class="count" style="display:none;"></span></button>' +
+      '<div class="ms-panel"><div class="ms-panel-search"><input type="text" placeholder="Search ' + dim.label.toLowerCase() + '…"></div>' +
+      '<div class="ms-panel-actions"><span data-act="all">Select All</span><span data-act="none">Clear</span></div>' +
+      '<div class="ms-panel-list"></div></div>';
+    container.appendChild(wrap);
+    const btn = wrap.querySelector('.ms-btn');
+    const panel = wrap.querySelector('.ms-panel');
+    const search = wrap.querySelector('.ms-panel-search input');
+    const list = wrap.querySelector('.ms-panel-list');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      $$('.ms-panel.open').forEach(p => { if (p !== panel) p.classList.remove('open'); });
+      panel.classList.toggle('open');
+    });
+    search.addEventListener('input', () => populateFilterOptions(dim, list, search.value));
+    wrap.querySelector('[data-act="all"]').addEventListener('click', () => { State.filters[dim.key].clear(); $$('.ms-opt input', list).forEach(cb => cb.checked = true); updateFilterBtnLabel(dim, wrap); persistFilters(); renderAll(); });
+    wrap.querySelector('[data-act="none"]').addEventListener('click', () => { const all = Array.from(new Set(State.data.map(t => t[dim.key]))); State.filters[dim.key] = new Set(all); $$('.ms-opt input', list).forEach(cb => cb.checked = false); updateFilterBtnLabel(dim, wrap); persistFilters(); renderAll(); });
+    wrap._dim = dim; wrap._list = list;
+  });
+  document.addEventListener('click', () => $$('.ms-panel.open').forEach(p => p.classList.remove('open')));
+}
+function populateFilterOptions(dim, list, filterText) {
+  const counts = new Map();
+  State.data.forEach(t => { const v = t[dim.key]; counts.set(v, (counts.get(v) || 0) + 1); });
+  let opts = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  if (filterText) opts = opts.filter(([v]) => String(v).toLowerCase().includes(filterText.toLowerCase()));
+  const excludeSet = State.filters[dim.key];
+  list.innerHTML = opts.map(([v, n]) => {
+    const checked = !excludeSet.has(v);
+    return '<label class="ms-opt"><input type="checkbox" data-val="' + escapeHtml(v) + '" ' + (checked ? 'checked' : '') + '><span class="lbl">' + escapeHtml(v) + '</span><span class="cnt">' + n + '</span></label>';
+  }).join('');
+  $$('input', list).forEach(cb => {
+    cb.addEventListener('change', () => {
+      const val = cb.dataset.val;
+      const actual = State.data.find(t => t[dim.key] === val) ? val : Array.from(counts.keys()).find(k => String(k) === val);
+      if (cb.checked) State.filters[dim.key].delete(actual); else State.filters[dim.key].add(actual);
+      updateAllFilterLabels(); persistFilters(); renderAll();
+    });
+  });
+}
+function updateFilterBtnLabel(dim, wrap) {
+  // Only count exclusions that refer to values actually present in the current dataset —
+  // avoids a stale "N off" badge left over from a previously loaded file.
+  const currentValues = new Set(State.data.map(t => t[dim.key]));
+  let excluded = 0;
+  State.filters[dim.key].forEach(v => { if (currentValues.has(v)) excluded++; });
+  const countEl = wrap.querySelector('.count');
+  if (excluded > 0) { countEl.style.display = 'inline-block'; countEl.textContent = excluded + ' off'; } else countEl.style.display = 'none';
+}
+function updateAllFilterLabels() {
+  $$('.ms-filter').forEach(wrap => { if (wrap._dim) updateFilterBtnLabel(wrap._dim, wrap); });
+}
+function refreshFilterOptionLists() {
+  $$('.ms-filter').forEach(wrap => { if (wrap._dim) { populateFilterOptions(wrap._dim, wrap._list, wrap.querySelector('.ms-panel-search input').value); updateFilterBtnLabel(wrap._dim, wrap); } });
+}
+function pruneFiltersToCurrentData() {
+  // Drop excluded values left over from a previously loaded file that no longer exist in this one.
+  FILTER_DIMENSIONS.forEach(d => {
+    const current = new Set(State.data.map(t => t[d.key]));
+    const pruned = new Set();
+    State.filters[d.key].forEach(v => { if (current.has(v)) pruned.add(v); });
+    State.filters[d.key] = pruned;
+  });
+}
+function resetAllFilters() {
+  FILTER_DIMENSIONS.forEach(d => State.filters[d.key].clear());
+  State.filters.dateFrom = ''; State.filters.dateTo = ''; State.filters.search = '';
+  $('#dateFrom').value = ''; $('#dateTo').value = ''; $('#searchBox').value = '';
+  refreshFilterOptionLists(); persistFilters(); renderAll();
+}
+
+/* ---------- Live Google Sheet import pipeline (additive) ----------
+   Converts any Google Sheets link (published "pubhtml"/"pub" link, or a normal
+   "…/edit#gid=" share link on a sheet that's shared "Anyone with the link can view")
+   into a direct CSV export URL, fetches it, and runs it through the exact same
+   parseCSV → buildColumnMap → normalizeRecords pipeline used for uploaded files.
+   None of the existing upload/handleFile code above is touched. */
+function toCsvExportUrl(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  if (/output=csv/i.test(url)) return url;
+  const gidMatch = url.match(/[?&#]gid=([0-9]+)/);
+  const gid = gidMatch ? gidMatch[1] : '';
+  // Published link style: /spreadsheets/d/e/<publishedId>/pubhtml or /pub
+  if (/\/spreadsheets\/d\/e\//i.test(url)) {
+    const base = url.split('?')[0].split('#')[0].replace(/\/pubhtml$/i, '/pub').replace(/\/pubhtml\?.*$/i, '/pub');
+    return base.replace(/\/pub$/i, '/pub') + '?output=csv' + (gid ? '&gid=' + gid : '&single=true');
+  }
+  // Normal share link style: /spreadsheets/d/<id>/edit...
+  const idMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (idMatch) {
+    return 'https://docs.google.com/spreadsheets/d/' + idMatch[1] + '/export?format=csv' + (gid ? '&gid=' + gid : '');
+  }
+  return url; // assume the user already pasted a direct CSV export URL
+}
+async function loadFromGoogleSheet(rawUrl, opts) {
+  const silent = !!(opts && opts.silent);
+  const csvUrl = toCsvExportUrl(rawUrl);
+  const bustUrl = csvUrl + (csvUrl.includes('?') ? '&' : '?') + '_ts=' + Date.now();
+  if (!silent) showLoading('Fetching Google Sheet…');
+  try {
+    const res = await fetch(bustUrl, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' — check the sheet is published/shared as "Anyone with the link can view".');
+    const text = await res.text();
+    if (/^\s*<(!doctype|html)/i.test(text)) throw new Error('Sheet did not return CSV data — make sure it is published to the web (File → Share → Publish to web) or shared as "Anyone with the link can view".');
+    const { headers, records } = parseCSV(text);
+    if (!records.length) { showToast('No data rows found in Google Sheet.', 'err'); return false; }
+    const map = buildColumnMap(headers);
+    if (!map.id && !map.createdOn) { showToast('Could not recognize expected columns in the Google Sheet. Check the header row.', 'err'); return false; }
+    const normalized = normalizeRecords(records, map);
+    State.data = normalized;
+    State.fileName = 'Live Google Sheet';
+    $('#fileStatus').textContent = '🔗 Live Google Sheet · ' + fmtNum(normalized.length) + ' tickets';
+    $('#lastUpdated').textContent = 'Synced ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    $('#lastUpdated').classList.add('ok');
+    $('#emptyState').style.display = 'none';
+    $('#filterBar').classList.toggle('hidden', State.page === 'exec');
+    $('#dashboardRoot').style.display = State.page === 'ops' ? 'block' : 'none';
+    restoreFilters();
+    pruneFiltersToCurrentData();
+    buildFilterWidgets();
+    refreshFilterOptionLists();
+    $('#dateFrom').value = State.filters.dateFrom; $('#dateTo').value = State.filters.dateTo; $('#searchBox').value = State.filters.search;
+    if (State.page === 'ops') renderAll();
+    buildExecFilterWidgets();
+    refreshExecFilterOptionLists();
+    $('#execDateFrom').value = State.execFilters.dateFrom; $('#execDateTo').value = State.execFilters.dateTo; $('#execSearchBox').value = State.execFilters.search;
+    renderExecSummary();
+    $('#pageTabs').style.display = 'flex';
+    if (State.page === 'exec') $('#execRoot').style.display = 'block';
+    const pill = $('#liveStatusPill'); if (pill) { pill.style.display = 'inline-block'; pill.classList.add('ok'); pill.textContent = '🟢 Live · refreshes every ' + Math.round(State.liveRefreshMs / 60000) + ' min'; }
+    if (!silent) showToast('Loaded ' + fmtNum(normalized.length) + ' tickets from Google Sheet (live)', 'ok');
+    return true;
+  } catch (err) {
+    console.error(err);
+    showToast('Live sheet sync failed: ' + err.message, 'err');
+    const pill = $('#liveStatusPill'); if (pill) { pill.style.display = 'inline-block'; pill.classList.remove('ok'); pill.textContent = '🔴 Live sync failed — will retry'; }
+    return false;
+  } finally { if (!silent) hideLoading(); }
+}
+function stopLiveRefresh() {
+  if (State.liveIntervalId) { clearInterval(State.liveIntervalId); State.liveIntervalId = null; }
+}
+function startLiveRefresh(url) {
+  stopLiveRefresh();
+  State.liveUrl = url;
+  State.liveIntervalId = setInterval(() => { loadFromGoogleSheet(State.liveUrl, { silent: true }); }, State.liveRefreshMs);
+}
+/* Fixed source sheet — this dashboard always syncs from this one Google Sheet. */
+const LIVE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQhAyw-C9MdKEMsXWvATTfYzutJAB3lwjh7HEb59lAnconnMU2XGlCKOdz33_oRPjN2cQHq6fxF_R68/pubhtml';
+async function refreshLiveSheet() {
+  const btn = $('#refreshSheetBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '🔄 Refreshing…'; }
+  await loadFromGoogleSheet(LIVE_SHEET_URL, { silent: false });
+  if (btn) { btn.disabled = false; btn.textContent = '🔄 Refresh'; }
+}
+
+/* ---------- File loading pipeline ---------- */
+async function handleFile(file) {
+  showLoading('Reading file…');
+  try {
+    let headers, records;
+    if (/\.xlsx$|\.xls$/i.test(file.name)) {
+      showLoading('Parsing Excel workbook…');
+      const buf = await file.arrayBuffer();
+      ({ headers, records } = await parseXLSX(buf));
+    } else {
+      const text = await file.text();
+      ({ headers, records } = parseCSV(text));
+    }
+    if (!records.length) { showToast('No data rows found in file.', 'err'); hideLoading(); return; }
+    showLoading('Mapping columns & calculating metrics…');
+    await new Promise(r => setTimeout(r, 30));
+    const map = buildColumnMap(headers);
+    if (!map.id && !map.createdOn) { showToast('Could not recognize expected columns. Check the file headers.', 'err'); hideLoading(); return; }
+    const normalized = normalizeRecords(records, map);
+    State.data = normalized;
+    State.fileName = file.name;
+    $('#fileStatus').textContent = file.name + ' · ' + fmtNum(normalized.length) + ' tickets';
+    $('#lastUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    $('#lastUpdated').classList.add('ok');
+    $('#emptyState').style.display = 'none';
+    $('#dashboardRoot').style.display = 'block';
+    $('#filterBar').classList.remove('hidden');
+    restoreFilters();
+    pruneFiltersToCurrentData();
+    buildFilterWidgets();
+    refreshFilterOptionLists();
+    $('#dateFrom').value = State.filters.dateFrom; $('#dateTo').value = State.filters.dateTo; $('#searchBox').value = State.filters.search;
+    renderAll();
+
+    /* --- Executive Summary page init (additive; runs after the existing Operations Dashboard
+       has finished rendering above, then makes the Executive Summary the landing tab) --- */
+    buildExecFilterWidgets();
+    refreshExecFilterOptionLists();
+    $('#execDateFrom').value = State.execFilters.dateFrom; $('#execDateTo').value = State.execFilters.dateTo; $('#execSearchBox').value = State.execFilters.search;
+    renderExecSummary();
+    $('#pageTabs').style.display = 'flex';
+    showPage('exec');
+
+    showToast('Loaded ' + fmtNum(normalized.length) + ' tickets from ' + file.name, 'ok');
+  } catch (err) {
+    console.error(err);
+    showToast('Failed to process file: ' + err.message + (/\.xlsx$|\.xls$/i.test(file.name) ? ' — try exporting as CSV instead.' : ''), 'err');
+  } finally { hideLoading(); }
+}
+
+/* ---------- PDF export (print-based, no external libs) ---------- */
+function exportPDFSummary() {
+  const k = computeKPIs(State.filtered);
+  const alerts = $('#alertsGrid').innerText;
+  const insights = $$('#insightsGrid .insight-card').map(el => '• ' + el.textContent.replace('💡', '').trim()).join('\n');
+  const header = $('#printHeader');
+  header.style.display = 'block';
+  header.innerHTML = '<div style="padding:10px 0 20px;"><h1 style="margin:0 0 4px;">Hostel Operations — Executive Summary</h1>' +
+    '<div style="color:#555;font-size:12px;margin-bottom:16px;">Generated ' + new Date().toLocaleString() + ' · ' + State.fileName + ' · ' + fmtNum(State.filtered.length) + ' tickets in current filter</div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;"><tr>' +
+    ['Total: ' + k.total, 'Open: ' + k.open, 'Closed: ' + k.closed, 'Overdue: ' + k.overdue, 'Reopened: ' + k.reopened, 'Avg Res: ' + fmtHrs(k.avgRes), 'Closed %: ' + fmtPct(k.closedPct)]
+      .map(s => '<td style="border:1px solid #ccc;padding:6px 10px;">' + s + '</td>').join('') + '</tr></table>' +
+    '<h3 style="margin:14px 0 6px;">Management Alerts</h3><pre style="white-space:pre-wrap;font-family:inherit;font-size:12px;">' + escapeHtml(alerts) + '</pre>' +
+    '<h3 style="margin:14px 0 6px;">Automatic Insights</h3><pre style="white-space:pre-wrap;font-family:inherit;font-size:12px;">' + escapeHtml(insights) + '</pre></div>';
+  window.print();
+  setTimeout(() => { header.style.display = 'none'; }, 500);
+}
+
+/* ---------- Event wiring ---------- */
+function initEvents() {
+  const refreshBtn = $('#refreshSheetBtn'); if (refreshBtn) refreshBtn.addEventListener('click', refreshLiveSheet);
+
+  $('#themeToggle').addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    $('#themeToggle').textContent = next === 'dark' ? '☀️' : '🌙';
+    persistTheme(next);
+    if (State.data.length) renderAll();
+  });
+
+  $('#dateFrom').addEventListener('change', e => { State.filters.dateFrom = e.target.value; persistFilters(); renderAll(); });
+  $('#dateTo').addEventListener('change', e => { State.filters.dateTo = e.target.value; persistFilters(); renderAll(); });
+  $('#searchBox').addEventListener('input', debounce(e => { State.filters.search = e.target.value; persistFilters(); renderAll(); }, 250));
+  $('#resetFiltersBtn').addEventListener('click', resetAllFilters);
+
+  $('#exportPdfBtn').addEventListener('click', exportPDFSummary);
+  $('#loadMoreBtn').addEventListener('click', () => { State.tableLimit += 150; renderDrilldown(); });
+
+  document.addEventListener('click', e => {
+    const png = e.target.closest('.png-btn'); if (png) exportCanvasPNG(png.dataset.png);
+    const staffLink = e.target.closest('[data-staff]'); if (staffLink) openStaffModal(staffLink.dataset.staff);
+    const th = e.target.closest('#drilldownTable th[data-key]');
+    if (th) { const key = th.dataset.key; if (State.sort.key === key) State.sort.dir = State.sort.dir === 'asc' ? 'desc' : 'asc'; else { State.sort.key = key; State.sort.dir = 'asc'; } renderDrilldown(); }
+  });
+  $('#staffModalClose').addEventListener('click', () => $('#staffModal').classList.remove('open'));
+  $('#staffModal').addEventListener('click', e => { if (e.target.id === 'staffModal') $('#staffModal').classList.remove('open'); });
+
+  window.addEventListener('resize', debounce(() => { if (State.data.length && State.page === 'ops') renderAll(); }, 250));
+
+  /* --- Executive Summary page wiring (additive; existing dashboard listeners above are untouched) --- */
+  $$('.page-tab-btn').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
+  const execSearch = $('#execSearchBox'); if (execSearch) execSearch.addEventListener('input', debounce(e => { State.execFilters.search = e.target.value; renderExecSummary(); }, 250));
+  const execFrom = $('#execDateFrom'); if (execFrom) execFrom.addEventListener('change', e => { State.execFilters.dateFrom = e.target.value; renderExecSummary(); });
+  const execTo = $('#execDateTo'); if (execTo) execTo.addEventListener('change', e => { State.execFilters.dateTo = e.target.value; renderExecSummary(); });
+  const execReset = $('#execResetFiltersBtn'); if (execReset) execReset.addEventListener('click', resetExecFilters);
+  const ticketModalClose = $('#ticketModalClose'); if (ticketModalClose) ticketModalClose.addEventListener('click', () => $('#ticketModal').classList.remove('open'));
+  const ticketModalEl = $('#ticketModal'); if (ticketModalEl) ticketModalEl.addEventListener('click', e => { if (e.target.id === 'ticketModal') $('#ticketModal').classList.remove('open'); });
+  document.addEventListener('click', e => {
+    const ticketLink = e.target.closest('[data-ticket]');
+    if (ticketLink) { openTicketModal(ticketLink.dataset.ticket); return; }
+    /* Daily-movement number click: expand the row showing ONLY that bucket's tickets.
+       Checked before the generic row-toggle below so it never also triggers the full-list expand. */
+    const dmBtn = e.target.closest('[data-dm-toggle]');
+    if (dmBtn) {
+      const name = dmBtn.dataset.dmToggle, key = dmBtn.dataset.dmKey;
+      if (State.execExpanded.get(name) === key) State.execExpanded.delete(name); else State.execExpanded.set(name, key);
+      renderExecSummary(); return;
+    }
+    const toggle = e.target.closest('[data-exec-row]');
+    if (toggle) {
+      const name = toggle.dataset.execRow;
+      if (State.execExpanded.get(name) === 'all') State.execExpanded.delete(name); else State.execExpanded.set(name, 'all');
+      renderExecSummary(); return;
+    }
+    const execTh = e.target.closest('#execTable th[data-key]');
+    if (execTh) { const key = execTh.dataset.key; if (State.execSort.key === key) State.execSort.dir = State.execSort.dir === 'asc' ? 'desc' : 'asc'; else { State.execSort.key = key; State.execSort.dir = 'asc'; } renderExecSummary(); return; }
+  });
+}
+
+/* ============================================================
+   EXECUTIVE TICKET SUMMARY — new landing page (additive module)
+   Reuses existing helpers (groupBy, avg, escapeHtml, fmtNum, fmtHrs,
+   fmtDate, startOfDay, dayMs, debounce, kpiCard, priorityBadge,
+   statusBadge, $, $$, PALETTE) and existing CSS classes only. Does
+   not read from or write to State.filters / State.filtered /
+   State.sort — the Operations Dashboard tab is completely unaffected.
+   ============================================================ */
+const CATS = ['Housekeeping', 'Maintenance', 'Electrical', 'Plumbing', 'WiFi/Internet', 'Furniture', 'Others'];
+const EXEC_FILTER_DIMENSIONS = [
+  { key: 'property', label: 'Property', field: t => t.property },
+  { key: 'status', label: 'Ticket Status', field: t => t.status },
+  { key: 'category', label: 'Ticket Category', field: t => execCategorize(t) },
+  { key: 'priority', label: 'Priority', field: t => t.priority },
+  { key: 'assignedTo', label: 'Assigned Staff', field: t => t.assignedTo },
+  { key: 'agingBucket', label: 'Aging Bucket', field: t => t.isOpen ? (agingBucketOf(execAgeHours(t, new Date())) || 'Unknown') : 'N/A (Closed)' }
+];
+/* Labels + column definitions for the daily-movement drill-down (uses ONLY the original
+   Ticket Created Date / Ticket Closed Date fields — never Last Updated / Last Modified). */
+const DM_LABELS = {
+  openedToday: 'Opened Today', closedToday: 'Closed Today',
+  openedYesterday: 'Opened Yesterday', closedYesterday: 'Closed Yesterday',
+  openedD2: 'Opened Day Before Yesterday', closedD2: 'Closed Day Before Yesterday'
+};
+
+function execCategorize(t) {
+  const s = ((t.category || '') + ' ' + (t.subCategory || '')).toLowerCase();
+  if (/wifi|wi-fi|internet|network|router|broadband/.test(s)) return 'WiFi/Internet';
+  if (/electric|power\s?cut|\bfan\b|\blight\b|switch|socket|mcb|wiring|inverter/.test(s)) return 'Electrical';
+  if (/plumb|leak|\btap\b|toilet|drain|flush|water\s?(supply|pressure)|geyser|washroom|bathroom/.test(s)) return 'Plumbing';
+  if (/furniture|\bbed\b|chair|table|almirah|wardrobe|cupboard|mattress|locker/.test(s)) return 'Furniture';
+  if (/housekeep|clean|sanitat|pest|garbage|dustbin|laundry/.test(s)) return 'Housekeeping';
+  if (/maintenance|repair|general|civil|carpentry/.test(s)) return 'Maintenance';
+  return 'Others';
+}
+function execAgeHours(t, now) {
+  if (!t.createdOn) return null;
+  const end = t.isClosed && t.resolvedOn ? t.resolvedOn : now;
+  return Math.max(0, (end - t.createdOn) / 3600000);
+}
+function agingBucketOf(hrs) {
+  if (hrs === null || hrs === undefined) return null;
+  if (hrs <= 24) return '0-24 hrs';
+  if (hrs <= 48) return '24-48 hrs';
+  return 'Above 48 hrs';
+}
+function agingLabel(hrs) {
+  if (hrs === null || hrs === undefined) return '—';
+  return hrs < 24 ? (Math.round(hrs) + 'h') : (Math.floor(hrs / 24) + 'd ' + Math.round(hrs % 24) + 'h');
+}
+function agingCellHtml(hrs) {
+  if (hrs === null || hrs === undefined) return '<span class="badge gray">—</span>';
+  const cls = hrs <= 24 ? 'green' : hrs <= 48 ? 'yellow' : 'red';
+  return '<span class="badge ' + cls + '">' + agingLabel(hrs) + '</span>';
+}
+function trendHtml(trend) {
+  if (trend > 0) return '<span style="color:var(--red-text);font-weight:700;font-size:11px;">▲' + trend + '</span>';
+  if (trend < 0) return '<span style="color:var(--green-text);font-weight:700;font-size:11px;">▼' + Math.abs(trend) + '</span>';
+  return '<span style="color:var(--text-faint);font-size:11px;">→0</span>';
+}
+function riskLevel(x) {
+  if (x.overdue24 >= 5 || (x.oldestAgeHours !== null && x.oldestAgeHours > 48) || x.highPriorityOpen >= 3) return 'red';
+  if (x.overdue24 >= 1 || (x.oldestAgeHours !== null && x.oldestAgeHours > 24) || x.highPriorityOpen >= 1) return 'orange';
+  return 'green';
+}
+function riskRowClass(risk) { return risk === 'red' ? 'row-red' : risk === 'orange' ? 'row-yellow' : ''; }
+function riskBadge(risk) {
+  const map = { red: ['red', 'High Risk'], orange: ['yellow', 'Needs Attention'], green: ['green', 'Healthy'] };
+  const m = map[risk] || map.green;
+  return '<span class="badge ' + m[0] + '">' + m[1] + '</span>';
+}
+function openAsOf(items, when) { return items.filter(t => t.createdOn && t.createdOn <= when && (!t.resolvedOn || t.resolvedOn > when)).length; }
+
+/* --- Daily ticket movement (Opened/Closed Today, Yesterday, Day-Before-Yesterday) ---
+   Always keyed off the original Ticket Created Date (createdOn) and Ticket Closed Date
+   (resolvedOn) fields — never a "last updated" timestamp. */
+function execDayBucketStart(now, offsetDays) { return startOfDay(new Date(now.getTime() - offsetDays * dayMs)); }
+function execOnDay(dateVal, bucketStart) { return !!dateVal && startOfDay(dateVal).getTime() === bucketStart.getTime(); }
+function execDailyMovementTickets(items, key, now) {
+  const todayStart = startOfDay(now), yestStart = execDayBucketStart(now, 1), d2Start = execDayBucketStart(now, 2);
+  switch (key) {
+    case 'openedToday': return items.filter(t => execOnDay(t.createdOn, todayStart));
+    case 'closedToday': return items.filter(t => t.isClosed && execOnDay(t.resolvedOn, todayStart));
+    case 'openedYesterday': return items.filter(t => execOnDay(t.createdOn, yestStart));
+    case 'closedYesterday': return items.filter(t => t.isClosed && execOnDay(t.resolvedOn, yestStart));
+    case 'openedD2': return items.filter(t => execOnDay(t.createdOn, d2Start));
+    case 'closedD2': return items.filter(t => t.isClosed && execOnDay(t.resolvedOn, d2Start));
+    default: return [];
+  }
+}
+/* Green = closing faster than opening (backlog shrinking). Orange = roughly balanced
+   (or opened only marginally ahead). Red = opened significantly outpacing closed —
+   growing backlog. */
+function movementColor(opened, closed) {
+  if (closed > opened) return 'green';
+  const diff = opened - closed;
+  if (diff <= 2) return 'yellow';
+  return 'red';
+}
+function dmCell(propName, key, count, color, tooltip) {
+  return '<button type="button" class="btn btn-sm" data-dm-toggle="' + escapeHtml(propName) + '" data-dm-key="' + key + '" title="' + escapeHtml(tooltip || '') + '" style="background:var(--' + color + '-bg);color:var(--' + color + '-text);border-color:transparent;min-width:30px;padding:4px 9px;">' + fmtNum(count) + '</button>';
+}
+
+function buildExecRow(name, items, now) {
+  const total = items.length;
+  const openItems = items.filter(t => t.isOpen);
+  const open = openItems.length;
+  const pending = items.filter(t => t.isPending).length;
+  const inProgress = openItems.filter(t => !t.isPending && /progress|ongoing|working/i.test(t.status)).length;
+  const closedTotal = items.filter(t => t.isClosed).length;
+  const closedToday = items.filter(t => t.isClosed && t.resolvedOn && startOfDay(t.resolvedOn).getTime() === startOfDay(now).getTime()).length;
+  const closedPct = total ? (closedTotal / total) * 100 : 0;
+  const overdue24 = openItems.filter(t => { const h = execAgeHours(t, now); return h !== null && h > 24; }).length;
+  const highPriorityOpen = openItems.filter(t => /high|critical|urgent/i.test(t.priority)).length;
+  const catCounts = {}; CATS.forEach(c => catCounts[c] = 0);
+  items.forEach(t => { catCounts[execCategorize(t)]++; });
+  let oldestOpen = null;
+  openItems.forEach(t => { if (t.createdOn && (!oldestOpen || t.createdOn < oldestOpen.createdOn)) oldestOpen = t; });
+  const oldestAgeHours = oldestOpen ? execAgeHours(oldestOpen, now) : null;
+  const staffSet = new Set(openItems.filter(t => t.assignedTo && t.assignedTo !== 'Unassigned').map(t => t.assignedTo));
+  const yesterday = new Date(now.getTime() - dayMs);
+  const trend = openAsOf(items, now) - openAsOf(items, yesterday);
+  const risk = riskLevel({ overdue24, oldestAgeHours, highPriorityOpen });
+  /* Daily movement counts — openedToday etc. computed via execDailyMovementTickets so the
+     drill-down (same function) always matches the number shown in the cell exactly. */
+  const openedToday = execDailyMovementTickets(items, 'openedToday', now).length;
+  const openedYesterday = execDailyMovementTickets(items, 'openedYesterday', now).length;
+  const closedYesterday = execDailyMovementTickets(items, 'closedYesterday', now).length;
+  const openedD2 = execDailyMovementTickets(items, 'openedD2', now).length;
+  const closedD2 = execDailyMovementTickets(items, 'closedD2', now).length;
+  return {
+    name, items, total, open, inProgress, pending, closedToday, closedTotal, closedPct, overdue24, highPriorityOpen,
+    catCounts, oldestAgeHours, staffCount: staffSet.size, staffNames: Array.from(staffSet).sort(), trend, risk,
+    openedToday, openedYesterday, closedYesterday, openedD2, closedD2
+  };
+}
+function computeExecRows(ticks, now) {
+  const byProp = groupBy(ticks, t => t.property);
+  return Array.from(byProp.entries()).map(([name, items]) => buildExecRow(name, items, now));
+}
+function sortExecRows(rows, key, dir) {
+  return rows.slice().sort((a, b) => {
+    let va = key.indexOf('cat:') === 0 ? a.catCounts[key.slice(4)] : a[key];
+    let vb = key.indexOf('cat:') === 0 ? b.catCounts[key.slice(4)] : b[key];
+    if (typeof va === 'string') va = va.toLowerCase();
+    if (typeof vb === 'string') vb = vb.toLowerCase();
+    if (va === null || va === undefined) va = dir === 'asc' ? Infinity : -Infinity;
+    if (vb === null || vb === undefined) vb = dir === 'asc' ? Infinity : -Infinity;
+    if (va < vb) return dir === 'asc' ? -1 : 1;
+    if (va > vb) return dir === 'asc' ? 1 : -1;
+    return 0;
+  });
+}
+function applyExecFilters(now) {
+  const f = State.execFilters;
+  const from = f.dateFrom ? new Date(f.dateFrom + 'T00:00:00') : null;
+  const to = f.dateTo ? new Date(f.dateTo + 'T23:59:59') : null;
+  const search = f.search.trim().toLowerCase();
+  State.execFiltered = State.data.filter(t => {
+    if (from && (!t.createdOn || t.createdOn < from)) return false;
+    if (to && (!t.createdOn || t.createdOn > to)) return false;
+    for (let i = 0; i < EXEC_FILTER_DIMENSIONS.length; i++) {
+      const dim = EXEC_FILTER_DIMENSIONS[i];
+      const val = dim.field(t);
+      if (f[dim.key].size && f[dim.key].has(val)) return false;
+    }
+    if (search) {
+      const hay = (t.property + ' ' + t.id + ' ' + t.resident + ' ' + t.room).toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+}
+
+function execFieldText(label, val) { return '<div><div class="kpi-label">' + escapeHtml(label) + '</div><div style="font-size:13.5px;font-weight:600;margin-top:2px;">' + escapeHtml(val === null || val === undefined || val === '' ? '—' : String(val)) + '</div></div>'; }
+function execFieldHtml(label, html) { return '<div><div class="kpi-label">' + escapeHtml(label) + '</div><div style="font-size:13.5px;font-weight:600;margin-top:2px;">' + html + '</div></div>'; }
+
+function openTicketModal(id) {
+  const t = State.data.find(x => x.id === id);
+  if (!t) return;
+  const now = new Date();
+  const ageH = t.isOpen ? execAgeHours(t, now) : null;
+  $('#ticketModalTitle').textContent = 'Ticket ' + t.id + ' — ' + t.property;
+  $('#ticketModalBody').innerHTML =
+    '<div class="grid grid-2" style="gap:12px;">' +
+    execFieldText('Ticket ID', t.id) + execFieldText('Ticket Date', fmtDate(t.createdOn)) +
+    execFieldText('Resident Name', t.resident) + execFieldText('Room Number', t.room || '—') +
+    execFieldText('Property', t.property) + execFieldText('Ticket Category', t.category + (t.subCategory && t.subCategory !== 'Other' ? (' / ' + t.subCategory) : '')) +
+    execFieldText('Assigned To', t.assignedTo) + execFieldHtml('Current Status', statusBadge(t.status)) +
+    execFieldHtml('Priority', priorityBadge(t.priority)) + execFieldHtml('Aging', t.isOpen ? agingCellHtml(ageH) : '<span class="badge gray">Closed</span>') +
+    execFieldText('Last Updated', fmtDate(t.resolvedOn || t.assignedOn || t.createdOn)) + execFieldText('Resolution Time', fmtHrs(t.resolutionHrs)) +
+    '</div>' +
+    '<div style="margin-top:16px;"><div class="kpi-label" style="margin-bottom:6px;">Issue Description</div><div class="insight-card">' + escapeHtml(t.description || '—') + '</div></div>';
+  $('#ticketModal').classList.add('open');
+}
+
+function execRowHtml(r, isGrandTotal) {
+  const rowCls = isGrandTotal ? 'exec-grand-row' : riskRowClass(r.risk);
+  const openPct = r.total ? Math.round(r.open / r.total * 100) : 0;
+  const nameCell = isGrandTotal ? '<b>Grand Total</b>' : ('🏠 <span class="link-name">' + escapeHtml(r.name) + '</span>');
+  const expandedKey = State.execExpanded.get(r.name);
+  const actionCell = isGrandTotal ? '—' : (riskBadge(r.risk) + ' <button class="btn btn-sm" type="button" style="margin-left:6px;">' + (expandedKey === 'all' ? 'Collapse ▴' : 'Details ▾') + '</button>');
+  const staffCell = r.staffCount === 0 ? '—' : r.staffCount === 1 ? escapeHtml(r.staffNames[0]) : ('<span title="' + escapeHtml(r.staffNames.join(', ')) + '">' + r.staffCount + ' staff</span>');
+  const todayColor = movementColor(r.openedToday, r.closedToday);
+  const yestColor = movementColor(r.openedYesterday, r.closedYesterday);
+  const d2Color = movementColor(r.openedD2, r.closedD2);
+  return '<tr class="' + rowCls + '"' + (isGrandTotal ? ' style="font-weight:700;border-top:2px solid var(--border);"' : ' data-exec-row="' + escapeHtml(r.name) + '" style="cursor:pointer;"') + '>' +
+    '<td>' + nameCell + '</td>' +
+    '<td><b>' + fmtNum(r.total) + '</b></td>' +
+    '<td>' + fmtNum(r.open) + ' <span class="kpi-foot">(' + openPct + '%)</span> ' + trendHtml(r.trend) + '</td>' +
+    '<td>' + fmtNum(r.inProgress) + '</td>' +
+    '<td>' + fmtNum(r.pending) + '</td>' +
+    '<td>' + fmtNum(r.closedToday) + ' <span class="kpi-foot">(' + Math.round(r.closedPct) + '% closed)</span></td>' +
+    '<td>' + (r.overdue24 > 0 ? ('<b style="color:var(--red-text)">' + r.overdue24 + '</b>') : '0') + '</td>' +
+    '<td>' + (r.highPriorityOpen > 0 ? ('<b style="color:var(--red-text)">' + r.highPriorityOpen + '</b>') : '0') + '</td>' +
+    '<td>' + dmCell(r.name, 'openedToday', r.openedToday, todayColor, 'Opened today: ' + r.openedToday + ' · Closed today: ' + r.closedToday) + '</td>' +
+    '<td>' + dmCell(r.name, 'closedToday', r.closedToday, todayColor, 'Closed today: ' + r.closedToday + ' · Opened today: ' + r.openedToday) + '</td>' +
+    '<td>' + dmCell(r.name, 'openedYesterday', r.openedYesterday, yestColor, 'Opened yesterday: ' + r.openedYesterday + ' · Closed yesterday: ' + r.closedYesterday) + '</td>' +
+    '<td>' + dmCell(r.name, 'closedYesterday', r.closedYesterday, yestColor, 'Closed yesterday: ' + r.closedYesterday + ' · Opened yesterday: ' + r.openedYesterday) + '</td>' +
+    '<td>' + dmCell(r.name, 'openedD2', r.openedD2, d2Color, 'Opened day before yesterday: ' + r.openedD2 + ' · Closed: ' + r.closedD2) + '</td>' +
+    '<td>' + dmCell(r.name, 'closedD2', r.closedD2, d2Color, 'Closed day before yesterday: ' + r.closedD2 + ' · Opened: ' + r.openedD2) + '</td>' +
+    CATS.map(c => '<td>' + (r.catCounts[c] || 0) + '</td>').join('') +
+    '<td>' + agingCellHtml(r.oldestAgeHours) + '</td>' +
+    '<td>' + staffCell + '</td>' +
+    '<td>' + actionCell + '</td>' +
+    '</tr>';
+}
+/* Full property ticket list (existing "Details ▾" / row-click drill-down — unchanged column set). */
+function execExpandRowHtml(r) {
+  const now = new Date();
+  const rows = r.items.slice().sort((a, b) => (b.createdOn || 0) - (a.createdOn || 0)).slice(0, 300);
+  const body = rows.map(t => {
+    const ageH = t.isOpen ? execAgeHours(t, now) : null;
+    return '<tr>' +
+      '<td><a class="link-name" data-ticket="' + escapeHtml(t.id) + '">' + escapeHtml(t.id) + '</a></td>' +
+      '<td>' + fmtDate(t.createdOn) + '</td>' +
+      '<td>' + escapeHtml(t.resident) + '</td>' +
+      '<td>' + escapeHtml(t.room || '—') + '</td>' +
+      '<td>' + escapeHtml(t.category) + (t.subCategory && t.subCategory !== 'Other' ? (' / ' + escapeHtml(t.subCategory)) : '') + '</td>' +
+      '<td class="ellipsis" title="' + escapeHtml(t.description) + '">' + escapeHtml(t.description) + '</td>' +
+      '<td>' + escapeHtml(t.assignedTo) + '</td>' +
+      '<td>' + statusBadge(t.status) + '</td>' +
+      '<td>' + priorityBadge(t.priority) + '</td>' +
+      '<td>' + (t.isOpen ? agingCellHtml(ageH) : '<span class="badge gray">—</span>') + '</td>' +
+      '<td>' + fmtDate(t.resolvedOn || t.assignedOn || t.createdOn) + '</td>' +
+      '<td>' + fmtHrs(t.resolutionHrs) + '</td>' +
+      '</tr>';
+  }).join('') || '<tr><td colspan="12" style="text-align:center;padding:14px;color:var(--text-muted);">No tickets</td></tr>';
+  return '<tr class="exec-expand-row"><td colspan="24" style="padding:0;background:var(--surface-alt);">' +
+    '<div style="padding:12px 16px;">' +
+    '<div class="table-scroll" style="max-height:320px;"><table><thead><tr>' +
+    '<th>Ticket ID</th><th>Ticket Date</th><th>Resident</th><th>Room</th><th>Category</th><th>Issue Description</th><th>Assigned To</th><th>Status</th><th>Priority</th><th>Aging</th><th>Last Updated</th><th>Resolution Time</th>' +
+    '</tr></thead><tbody>' + body + '</tbody></table></div>' +
+    (r.items.length > 300 ? '<div class="kpi-foot" style="margin-top:6px;">Showing most recent 300 of ' + r.items.length + ' tickets for this property.</div>' : '') +
+    '</div></td></tr>';
+}
+/* New: daily-movement drill-down — shows ONLY the tickets behind one Opened/Closed
+   Today/Yesterday/D-2 number, using the exact 11-column layout requested and always
+   sourced from the original Ticket Created Date / Ticket Closed Date fields. */
+function execDailyMovementExpandRowHtml(r, key, now) {
+  const tickets = execDailyMovementTickets(r.items, key, now).slice().sort((a, b) => (b.createdOn || 0) - (a.createdOn || 0));
+  const label = DM_LABELS[key] || key;
+  const body = tickets.map(t => {
+    const ageH = t.isOpen ? execAgeHours(t, now) : null;
+    return '<tr>' +
+      '<td><a class="link-name" data-ticket="' + escapeHtml(t.id) + '">' + escapeHtml(t.id) + '</a></td>' +
+      '<td>' + fmtDate(t.createdOn) + '</td>' +
+      '<td>' + (t.isClosed ? fmtDate(t.resolvedOn) : '—') + '</td>' +
+      '<td>' + escapeHtml(t.property) + '</td>' +
+      '<td>' + escapeHtml(t.room || '—') + '</td>' +
+      '<td>' + escapeHtml(t.resident) + '</td>' +
+      '<td>' + escapeHtml(t.category) + (t.subCategory && t.subCategory !== 'Other' ? (' / ' + escapeHtml(t.subCategory)) : '') + '</td>' +
+      '<td>' + priorityBadge(t.priority) + '</td>' +
+      '<td>' + escapeHtml(t.assignedTo) + '</td>' +
+      '<td>' + statusBadge(t.status) + '</td>' +
+      '<td>' + (t.isOpen ? agingCellHtml(ageH) : '<span class="badge gray">—</span>') + '</td>' +
+      '</tr>';
+  }).join('') || '<tr><td colspan="11" style="text-align:center;padding:14px;color:var(--text-muted);">No tickets</td></tr>';
+  return '<tr class="exec-expand-row"><td colspan="24" style="padding:0;background:var(--surface-alt);">' +
+    '<div style="padding:12px 16px;">' +
+    '<div class="kpi-label" style="margin-bottom:6px;">' + escapeHtml(label) + ' — ' + escapeHtml(r.name) + ' · ' + tickets.length + ' ticket' + (tickets.length === 1 ? '' : 's') + '</div>' +
+    '<div class="table-scroll" style="max-height:320px;"><table><thead><tr>' +
+    '<th>Ticket ID</th><th>Ticket Created Date</th><th>Ticket Closed Date</th><th>Property</th><th>Room Number</th><th>Resident Name</th><th>Category</th><th>Priority</th><th>Assigned Staff</th><th>Current Status</th><th>Aging</th>' +
+    '</tr></thead><tbody>' + body + '</tbody></table></div>' +
+    '</div></td></tr>';
+}
+function renderExecSummaryCards(ticks, rows, now) {
+  const totalProps = rows.length;
+  const totalOpen = ticks.filter(t => t.isOpen).length;
+  const closedToday = ticks.filter(t => t.isClosed && t.resolvedOn && startOfDay(t.resolvedOn).getTime() === startOfDay(now).getTime()).length;
+  const pendingCount = ticks.filter(t => t.isPending).length;
+  const avgRes = avg(ticks.map(t => t.resolutionHrs));
+  const slaBreached = ticks.filter(t => t.overdue).length;
+  let highest = null;
+  ticks.filter(t => t.isOpen).forEach(t => { const h = execAgeHours(t, now); if (h !== null && (!highest || h > highest.h)) highest = { t: t, h: h }; });
+  let maxOpenProp = null;
+  rows.forEach(r => { if (!maxOpenProp || r.open > maxOpenProp.open) maxOpenProp = r; });
+  const el = $('#execSummaryCards'); if (!el) return;
+  el.innerHTML = [
+    kpiCard('🏠', 'Total Properties', fmtNum(totalProps), 'neutral'),
+    kpiCard('🟡', 'Total Open Tickets', fmtNum(totalOpen), totalOpen > 0 ? 'warn' : 'good'),
+    kpiCard('✅', 'Tickets Closed Today', fmtNum(closedToday), 'good'),
+    kpiCard('⏳', 'Pending Tickets', fmtNum(pendingCount), pendingCount > 0 ? 'warn' : 'good'),
+    kpiCard('⏱', 'Avg Resolution Time', fmtHrs(avgRes), 'neutral'),
+    kpiCard('🚨', 'SLA Breached Tickets', fmtNum(slaBreached), slaBreached > 0 ? 'bad' : 'good'),
+    kpiCard('🕰', 'Highest Aging Ticket', highest ? ('#' + highest.t.id) : '—', highest && highest.h > 48 ? 'bad' : 'warn', highest ? (agingLabel(highest.h) + ' · ' + highest.t.property) : ''),
+    kpiCard('📍', 'Max Open Tickets', maxOpenProp ? maxOpenProp.name : '—', 'neutral', maxOpenProp ? (fmtNum(maxOpenProp.open) + ' open tickets') : '')
+  ].join('');
+}
+function renderExecSummary() {
+  if (!State.data.length) return;
+  const now = new Date();
+  applyExecFilters(now);
+  const rows = computeExecRows(State.execFiltered, now);
+  const sorted = sortExecRows(rows, State.execSort.key, State.execSort.dir);
+  const grandTotal = buildExecRow('Grand Total', State.execFiltered, now);
+  renderExecSummaryCards(State.execFiltered, rows, now);
+  const tbody = $('#execTable tbody');
+  if (!tbody) return;
+  if (!sorted.length) {
+    tbody.innerHTML = '<tr><td colspan="24" style="text-align:center;padding:24px;color:var(--text-muted);">No tickets match the current filters</td></tr>';
+  } else {
+    let html = '';
+    sorted.forEach(r => {
+      html += execRowHtml(r, false);
+      const exp = State.execExpanded.get(r.name);
+      if (exp) html += (exp === 'all') ? execExpandRowHtml(r) : execDailyMovementExpandRowHtml(r, exp, now);
+    });
+    html += execRowHtml(grandTotal, true);
+    const gtExp = State.execExpanded.get('Grand Total');
+    if (gtExp) html += execDailyMovementExpandRowHtml(grandTotal, gtExp, now);
+    tbody.innerHTML = html;
+  }
+  $$('#execTable th[data-key]').forEach(th => { th.classList.toggle('sorted', th.dataset.key === State.execSort.key); th.classList.toggle('asc', th.dataset.key === State.execSort.key && State.execSort.dir === 'asc'); });
+  const pill = $('#execFilterCountPill'); if (pill) pill.textContent = fmtNum(State.execFiltered.length) + ' of ' + fmtNum(State.data.length) + ' tickets shown';
+}
+
+/* ---------- Exec page multi-select filter widgets (mirrors buildFilterWidgets pattern, isolated state) ---------- */
+function buildExecFilterWidgets() {
+  const container = $('#execFilterSlots'); if (!container) return;
+  container.innerHTML = '';
+  EXEC_FILTER_DIMENSIONS.forEach(dim => {
+    const wrap = document.createElement('div');
+    wrap.className = 'ms-filter';
+    wrap.innerHTML = '<button class="ms-btn" type="button"><span class="lbl">' + dim.label + '</span><span class="count" style="display:none;"></span></button>' +
+      '<div class="ms-panel"><div class="ms-panel-search"><input type="text" placeholder="Search ' + dim.label.toLowerCase() + '…"></div>' +
+      '<div class="ms-panel-actions"><span data-act="all">Select All</span><span data-act="none">Clear</span></div>' +
+      '<div class="ms-panel-list"></div></div>';
+    container.appendChild(wrap);
+    const btn = wrap.querySelector('.ms-btn'), panel = wrap.querySelector('.ms-panel'), search = wrap.querySelector('.ms-panel-search input'), list = wrap.querySelector('.ms-panel-list');
+    btn.addEventListener('click', e => { e.stopPropagation(); $$('.ms-panel.open').forEach(p => { if (p !== panel) p.classList.remove('open'); }); panel.classList.toggle('open'); });
+    search.addEventListener('input', () => populateExecFilterOptions(dim, list, search.value));
+    wrap.querySelector('[data-act="all"]').addEventListener('click', () => { State.execFilters[dim.key].clear(); $$('.ms-opt input', list).forEach(cb => cb.checked = true); updateExecFilterBtnLabel(dim, wrap); renderExecSummary(); });
+    wrap.querySelector('[data-act="none"]').addEventListener('click', () => { const all = new Set(State.data.map(t => dim.field(t))); State.execFilters[dim.key] = all; $$('.ms-opt input', list).forEach(cb => cb.checked = false); updateExecFilterBtnLabel(dim, wrap); renderExecSummary(); });
+    wrap._dim = dim; wrap._list = list;
+  });
+}
+function populateExecFilterOptions(dim, list, filterText) {
+  const counts = new Map();
+  State.data.forEach(t => { const v = dim.field(t); counts.set(v, (counts.get(v) || 0) + 1); });
+  let opts = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  if (filterText) opts = opts.filter(([v]) => String(v).toLowerCase().includes(filterText.toLowerCase()));
+  const excludeSet = State.execFilters[dim.key];
+  list.innerHTML = opts.map(([v, n]) => {
+    const checked = !excludeSet.has(v);
+    return '<label class="ms-opt"><input type="checkbox" data-val="' + escapeHtml(v) + '" ' + (checked ? 'checked' : '') + '><span class="lbl">' + escapeHtml(v) + '</span><span class="cnt">' + n + '</span></label>';
+  }).join('');
+  $$('input', list).forEach(cb => {
+    cb.addEventListener('change', () => {
+      const val = cb.dataset.val;
+      const actual = Array.from(counts.keys()).find(k => String(k) === val);
+      if (cb.checked) State.execFilters[dim.key].delete(actual); else State.execFilters[dim.key].add(actual);
+      updateExecFilterBtnLabel(dim, list.closest('.ms-filter'));
+      renderExecSummary();
+    });
+  });
+}
+function updateExecFilterBtnLabel(dim, wrap) {
+  const currentValues = new Set(State.data.map(t => dim.field(t)));
+  let excluded = 0;
+  State.execFilters[dim.key].forEach(v => { if (currentValues.has(v)) excluded++; });
+  const countEl = wrap.querySelector('.count');
+  if (excluded > 0) { countEl.style.display = 'inline-block'; countEl.textContent = excluded + ' off'; } else countEl.style.display = 'none';
+}
+function refreshExecFilterOptionLists() {
+  $$('#execFilterSlots .ms-filter').forEach(wrap => { if (wrap._dim) { populateExecFilterOptions(wrap._dim, wrap._list, wrap.querySelector('.ms-panel-search input').value); updateExecFilterBtnLabel(wrap._dim, wrap); } });
+}
+function resetExecFilters() {
+  EXEC_FILTER_DIMENSIONS.forEach(d => State.execFilters[d.key].clear());
+  State.execFilters.dateFrom = ''; State.execFilters.dateTo = ''; State.execFilters.search = '';
+  $('#execDateFrom').value = ''; $('#execDateTo').value = ''; $('#execSearchBox').value = '';
+  refreshExecFilterOptionLists();
+  renderExecSummary();
+}
+
+/* ---------- Page navigation (Executive Summary landing page + Operations Dashboard tab) ----------
+   NOTE: switching to the Operations Dashboard tab calls the existing renderAll() again, right after
+   dashboardRoot becomes visible. This is required because the canvas charts in that dashboard measure
+   their container's width at draw time — if they were ever redrawn while dashboardRoot was hidden
+   (display:none), e.g. via the window "resize" listener firing while the user was on the Executive
+   Summary tab, the canvases would end up 0px wide and appear blank. Redrawing on every tab-in
+   guarantees charts always show correctly. */
+function showPage(page) {
+  State.page = page;
+  $$('.page-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+  if (page === 'exec') {
+    $('#execRoot').style.display = State.data.length ? 'block' : 'none';
+    $('#filterBar').classList.add('hidden');
+    $('#dashboardRoot').style.display = 'none';
+  } else {
+    $('#execRoot').style.display = 'none';
+    if (State.data.length) {
+      $('#filterBar').classList.remove('hidden');
+      $('#dashboardRoot').style.display = 'block';
+      renderAll();
+    }
+  }
+}
+
+/* ---------- Init ---------- */
+function init() {
+  restoreTheme();
+  initEvents();
+  loadFromGoogleSheet(LIVE_SHEET_URL, { silent: false }).then(ok => { if (ok) startLiveRefresh(LIVE_SHEET_URL); });
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
